@@ -41,7 +41,6 @@
             letter-spacing: 0.02em;
         }
 
-        /* Glassmorphism Cerah & Humanis */
         .glass-panel {
             background: rgba(255, 255, 255, 0.88);
             backdrop-filter: blur(14px);
@@ -50,7 +49,6 @@
             box-shadow: 0 12px 32px rgba(6, 78, 59, 0.12), 0 2px 6px rgba(0, 0, 0, 0.04);
         }
 
-        /* Logo tanpa tepian putih dengan bayangan halus menyatu */
         .logo-blend {
             background: transparent !important;
             filter: drop-shadow(0 6px 14px rgba(6, 78, 59, 0.32));
@@ -60,12 +58,10 @@
             transform: scale(1.05);
         }
 
-        /* Canvas Touch Optimization */
         canvas {
             touch-action: none;
         }
 
-        /* Tombol Sentuh Besar Ramah Monitor Touchscreen & HP */
         .touch-btn {
             touch-action: manipulation;
             user-select: none;
@@ -75,7 +71,6 @@
             transform: scale(0.93);
         }
 
-        /* Penyesuaian proporsi khusus PC Monitor Vertikal (Portrait) */
         @media (orientation: portrait) and (min-width: 700px) {
             body { font-size: 18px; }
             main { max-width: 96% !important; padding: 1.5rem !important; }
@@ -86,35 +81,54 @@
             .touch-dpad-btn { width: 4.5rem !important; height: 4.5rem !important; font-size: 1.5rem !important; }
         }
 
-        /* Penyesuaian khusus Monitor Horizontal Besar */
         @media (orientation: landscape) and (min-width: 1200px) {
             .touch-dpad-btn { width: 3.75rem !important; height: 3.75rem !important; font-size: 1.25rem !important; }
         }
 
-        /* Animasi Lembaran Kitab Terbuka */
-        @keyframes book-flip {
-            0% { transform: scale(1) rotateY(0deg); }
-            40% { transform: scale(1.12) rotateY(-18deg); }
-            100% { transform: scale(1) rotateY(0deg); }
+        .puzzle-board {
+            display: grid;
+            gap: 4px;
+            background: #064e3b;
+            padding: 6px;
+            border-radius: 16px;
+            border: 3px solid #f59e0b;
+            box-shadow: 0 12px 28px rgba(6, 78, 59, 0.28);
+            width: 100%;
+            max-width: 390px;
+            aspect-ratio: 1 / 1;
+            margin: 0 auto;
         }
-        .book-animate { animation: book-flip 0.25s ease-out; }
+        .puzzle-tile {
+            position: relative;
+            border-radius: 8px;
+            cursor: pointer;
+            background-repeat: no-repeat;
+            transition: transform 0.18s ease, box-shadow 0.18s ease, opacity 0.18s ease;
+            overflow: hidden;
+            border: 2px solid rgba(255, 255, 255, 0.28);
+        }
+        .puzzle-tile:hover {
+            transform: scale(0.97);
+            border-color: #fde047;
+        }
+        .puzzle-tile.selected {
+            transform: scale(0.93);
+            border: 3px solid #facc15;
+            box-shadow: 0 0 0 4px rgba(250, 204, 21, 0.45);
+            z-index: 5;
+        }
+        .puzzle-tile.correct-pos {
+            border-color: rgba(52, 211, 153, 0.85);
+        }
+        @keyframes puzzle-win-glow {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.03); }
+            100% { transform: scale(1); }
+        }
+        .puzzle-win {
+            animation: puzzle-win-glow 0.6s ease 2;
+        }
 
-        /* Animasi floating poin clicker */
-        @keyframes float-up {
-            0% { opacity: 1; transform: translateY(0) scale(1); }
-            100% { opacity: 0; transform: translateY(-60px) scale(1.3); }
-        }
-        .floating-point {
-            position: absolute;
-            pointer-events: none;
-            animation: float-up 0.75s ease-out forwards;
-            font-family: 'Fredoka One', cursive;
-            color: #d97706;
-            text-shadow: 0 2px 4px rgba(255,255,255,0.9);
-            z-index: 20;
-        }
-
-        /* Animasi Terbang Poin ke Area Skor */
         .flying-score-badge {
             position: fixed;
             z-index: 9999;
@@ -135,7 +149,6 @@
             animation: score-bump 0.35s ease;
         }
 
-        /* Pulse pelan untuk kartu modal */
         @keyframes pulse-soft {
             0%, 100% { transform: scale(1); }
             50% { transform: scale(1.015); }
@@ -169,7 +182,6 @@
                 </div>
             </div>
 
-            <!-- Score, Database Status & Controls -->
             <div class="flex items-center space-x-2 sm:space-x-3">
                 <button onclick="openSheetConfig()" title="Pengaturan Database Spreadsheet" class="touch-btn px-3 py-1.5 rounded-full bg-emerald-50 border border-emerald-300 hover:border-amber-500 text-xs font-bold text-emerald-800 flex items-center space-x-1.5 transition shadow-sm">
                     <span id="db-status-dot" class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse"></span>
@@ -250,7 +262,6 @@
             </div>
 
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-                <!-- Game 1: Santri Adventure -->
                 <div class="glass-panel p-5 rounded-3xl text-center space-y-4 hover:border-emerald-500 hover:-translate-y-1 transition-all duration-300 group flex flex-col justify-between relative overflow-hidden">
                     <span class="absolute top-3 right-3 bg-emerald-500 text-white text-[10px] font-extrabold px-2.5 py-0.5 rounded-full">RUNNER</span>
                     <div class="space-y-3">
@@ -267,7 +278,6 @@
                     </button>
                 </div>
 
-                <!-- Game 2: Penjaga Cahaya Aswaja -->
                 <div class="glass-panel p-5 rounded-3xl text-center space-y-4 hover:border-amber-500 hover:-translate-y-1 transition-all duration-300 group flex flex-col justify-between relative overflow-hidden">
                     <span class="absolute top-3 right-3 bg-amber-500 text-white text-[10px] font-extrabold px-2.5 py-0.5 rounded-full">AKSI</span>
                     <div class="space-y-3">
@@ -284,7 +294,6 @@
                     </button>
                 </div>
 
-                <!-- Game 3: Ekspedisi Labirin Ilmu Nusantara -->
                 <div class="glass-panel p-5 rounded-3xl text-center space-y-4 hover:border-teal-500 hover:-translate-y-1 transition-all duration-300 group flex flex-col justify-between relative overflow-hidden">
                     <span class="absolute top-3 right-3 bg-teal-500 text-white text-[10px] font-extrabold px-2.5 py-0.5 rounded-full">LABIRIN</span>
                     <div class="space-y-3">
@@ -301,20 +310,19 @@
                     </button>
                 </div>
 
-                <!-- Game 4: Safari Ilmu Singosari -->
                 <div class="glass-panel p-5 rounded-3xl text-center space-y-4 hover:border-lime-500 hover:-translate-y-1 transition-all duration-300 group flex flex-col justify-between relative overflow-hidden">
-                    <span class="absolute top-3 right-3 bg-lime-600 text-white text-[10px] font-extrabold px-2.5 py-0.5 rounded-full">MERGE</span>
+                    <span class="absolute top-3 right-3 bg-lime-600 text-white text-[10px] font-extrabold px-2.5 py-0.5 rounded-full">PUZZLE</span>
                     <div class="space-y-3">
                         <div class="w-16 h-16 mx-auto rounded-2xl bg-lime-100 border border-lime-300 flex items-center justify-center text-3xl text-lime-700 group-hover:scale-110 transition">
-                            <i class="fa-solid fa-book-quran"></i>
+                            <i class="fa-solid fa-puzzle-piece"></i>
                         </div>
-                        <h3 class="font-game text-xl text-lime-800">Safari Ilmu Singosari</h3>
+                        <h3 class="font-game text-xl text-lime-800">Puzzle Ulama Aswaja</h3>
                         <p class="text-xs text-slate-600 leading-relaxed">
-                            Klik <b>Kitab</b> untuk membuka lembarannya &amp; raih poin! Setiap 10 klik atau <b>Merge</b> muncul ringkasan isi kitab karya <b>KH. Hasyim Asy'ari</b>.
+                            Susun potongan <b>puzzle foto tokoh Ulama Aswaja</b>! Setelah selesai, jawab <b>pilihan ganda</b> nama tokoh pada foto untuk meraih poin.
                         </p>
                     </div>
                     <button onclick="selectGame('safari-ilmu')" class="touch-btn w-full py-3 bg-gradient-to-r from-lime-600 to-emerald-600 hover:from-lime-500 hover:to-emerald-500 font-game rounded-2xl shadow text-white text-sm transition">
-                        MAIN CLICKER <i class="fa-solid fa-bolt ml-1"></i>
+                        MAIN PUZZLE <i class="fa-solid fa-puzzle-piece ml-1"></i>
                     </button>
                 </div>
             </div>
@@ -334,21 +342,21 @@
                 <button id="btn-level-mudah" onclick="startLevel('mudah')" class="touch-btn bg-emerald-50 hover:bg-emerald-100 p-6 rounded-2xl border-2 border-emerald-300 hover:border-emerald-500 text-center space-y-2 transition group shadow-sm">
                     <div class="text-3xl text-emerald-600 group-hover:scale-110 transition"><i class="fa-solid fa-book-open"></i></div>
                     <div class="font-game text-xl text-emerald-800">MUDAH</div>
-                    <div class="text-xs text-emerald-700 font-semibold">Timer: 90 Detik</div>
+                    <div id="desc-level-mudah" class="text-xs text-emerald-700 font-semibold">Timer: 90 Detik</div>
                     <div id="status-level-mudah" class="text-[11px] font-bold text-emerald-600"><i class="fa-solid fa-lock-open mr-1"></i> Terbuka</div>
                 </button>
 
                 <button id="btn-level-sedang" onclick="attemptStartLevel('sedang')" class="touch-btn bg-amber-50 hover:bg-amber-100 p-6 rounded-2xl border-2 border-amber-300 text-center space-y-2 transition group shadow-sm">
                     <div class="text-3xl text-amber-500 group-hover:scale-110 transition"><i id="icon-level-sedang" class="fa-solid fa-lock"></i></div>
                     <div class="font-game text-xl text-amber-700">SEDANG</div>
-                    <div class="text-xs text-amber-700 font-semibold">Timer: 75 Detik</div>
+                    <div id="desc-level-sedang" class="text-xs text-amber-700 font-semibold">Timer: 75 Detik</div>
                     <div id="status-level-sedang" class="text-[11px] font-bold text-rose-600"><i class="fa-solid fa-lock mr-1"></i> Selesaikan Mudah</div>
                 </button>
 
                 <button id="btn-level-sulit" onclick="attemptStartLevel('sulit')" class="touch-btn bg-rose-50 hover:bg-rose-100 p-6 rounded-2xl border-2 border-rose-300 text-center space-y-2 transition group shadow-sm">
                     <div class="text-3xl text-rose-500 group-hover:scale-110 transition"><i id="icon-level-sulit" class="fa-solid fa-lock"></i></div>
                     <div class="font-game text-xl text-rose-700">SULIT</div>
-                    <div class="text-xs text-rose-700 font-semibold">Timer: 60 Detik</div>
+                    <div id="desc-level-sulit" class="text-xs text-rose-700 font-semibold">Timer: 60 Detik</div>
                     <div id="status-level-sulit" class="text-[11px] font-bold text-rose-600"><i class="fa-solid fa-lock mr-1"></i> Selesaikan Sedang</div>
                 </button>
             </div>
@@ -357,7 +365,6 @@
         <!-- ================= GAME CONTAINER SCREEN ================= -->
         <div id="screen-gameplay" class="w-full hidden space-y-4">
 
-            <!-- Game Top Info Bar dengan Timer -->
             <div class="glass-panel p-3.5 sm:p-4 rounded-2xl flex flex-wrap items-center justify-between gap-3">
                 <div class="flex items-center space-x-3">
                     <button onclick="showLevelSelect()" class="touch-btn w-10 h-10 rounded-xl bg-emerald-100 hover:bg-emerald-200 flex items-center justify-center text-emerald-800 transition">
@@ -369,7 +376,6 @@
                     </div>
                 </div>
 
-                <!-- Countdown Timer -->
                 <div class="flex items-center space-x-2 px-4 py-1.5 rounded-full bg-rose-50 border-2 border-rose-300 shadow-sm">
                     <i class="fa-solid fa-stopwatch text-rose-500"></i>
                     <span class="text-xs font-bold text-rose-700 hidden sm:inline">Waktu:</span>
@@ -411,7 +417,6 @@
                     <canvas id="santri-canvas" width="760" height="390" class="w-full max-w-4xl rounded-2xl bg-emerald-950 border-2 border-emerald-600 cursor-ew-resize shadow-lg"></canvas>
                 </div>
 
-                <!-- Navigasi Touchscreen Besar & Keyboard -->
                 <div class="flex items-center justify-center gap-4 sm:gap-6 pt-1">
                     <button onpointerdown="saMoveLane(-1)" class="touch-btn px-8 sm:px-10 py-3.5 rounded-2xl bg-emerald-600 hover:bg-emerald-500 font-game text-white text-base sm:text-lg shadow-lg flex items-center gap-2">
                         <i class="fa-solid fa-arrow-left"></i> KIRI
@@ -443,7 +448,6 @@
                     <canvas id="penjaga-canvas" width="760" height="370" class="w-full max-w-4xl rounded-2xl bg-emerald-950 border-2 border-amber-500 cursor-ew-resize shadow-lg"></canvas>
                 </div>
 
-                <!-- Navigasi Touchscreen Besar & Keyboard -->
                 <div class="flex items-center justify-center gap-4 sm:gap-6 pt-1">
                     <button onpointerdown="pcTouchMoveStart(-1)" onpointerup="pcTouchMoveStop()" onpointerleave="pcTouchMoveStop()" onpointercancel="pcTouchMoveStop()" class="touch-btn px-8 sm:px-10 py-3.5 rounded-2xl bg-amber-500 hover:bg-amber-400 font-game text-white text-base sm:text-lg shadow-lg flex items-center gap-2">
                         <i class="fa-solid fa-arrow-left"></i> GESER KIRI
@@ -475,7 +479,6 @@
                     <canvas id="labirin-canvas" width="760" height="380" class="w-full max-w-4xl rounded-2xl bg-emerald-950 border-2 border-teal-600 cursor-pointer shadow-lg"></canvas>
                 </div>
 
-                <!-- D-Pad Touchscreen Besar Ramah Monitor & HP -->
                 <div class="flex flex-col sm:flex-row items-center justify-between gap-3 pt-1">
                     <p class="text-xs text-slate-600 font-semibold text-center sm:text-left">
                         <i class="fa-solid fa-bolt text-amber-500 mr-1"></i> Santri berjalan otomatis! Gunakan <b>Panah/WASD</b>, <b>Geser (Swipe)</b> di layar, atau tombol D-Pad:
@@ -489,84 +492,73 @@
                 </div>
             </div>
 
-            <!-- GAME 4: SAFARI ILMU SINGOSARI -->
+            <!-- GAME 4: PUZZLE FOTO TOKOH ULAMA ASWAJA -->
             <div id="game-safari-ilmu" class="glass-panel p-5 rounded-3xl space-y-5 hidden">
                 <div class="flex flex-wrap items-center justify-between gap-3 bg-lime-50 p-3.5 rounded-2xl border border-lime-300">
                     <div>
-                        <h3 class="font-game text-lg sm:text-xl text-lime-800">Safari Ilmu Singosari &bull; Kitab Merge Clicker</h3>
-                        <p class="text-xs text-lime-900">Klik kitab untuk membuka lembarannya &amp; kumpulkan poin ilmu. Setiap <b>10 klik</b> atau <b>Merge</b> menampilkan ringkasan isi kitab!</p>
+                        <h3 class="font-game text-lg sm:text-xl text-lime-800"><i class="fa-solid fa-puzzle-piece mr-1"></i> Puzzle Foto Ulama Aswaja</h3>
+                        <p class="text-xs text-lime-900">Klik 2 potongan puzzle untuk menukar posisinya hingga foto tersusun utuh, lalu tebak <b>nama tokoh ulama</b> tersebut!</p>
                     </div>
-                    <div class="flex items-center space-x-3 text-xs font-bold">
+                    <div class="flex items-center space-x-2 text-xs font-bold">
                         <span class="px-3 py-1.5 rounded-xl bg-white border border-amber-300 text-amber-700">
-                            Poin Ilmu: <span id="clicker-points" class="font-game text-base">0</span>
+                            Langkah: <span id="puzzle-moves" class="font-game text-base">0</span>
                         </span>
                         <span class="px-3 py-1.5 rounded-xl bg-white border border-lime-400 text-lime-700">
-                            +<span id="clicker-power">2</span> / klik
+                            Grid: <span id="puzzle-grid-label" class="font-game">2×2</span>
                         </span>
                     </div>
                 </div>
 
-                <div class="grid grid-cols-1 md:grid-cols-12 gap-5 items-stretch">
-                    <div class="md:col-span-5 bg-emerald-50 border-2 border-emerald-200 rounded-3xl p-6 flex flex-col items-center justify-center relative overflow-hidden min-h-[280px]">
-                        <p class="text-xs text-emerald-800 font-bold mb-3">Klik / Sentuh Kitab untuk Membuka Lembaran</p>
-                        <button id="main-kitab-btn" onclick="clickKitab(event)" class="touch-btn relative w-48 h-48 flex items-center justify-center cursor-pointer active:scale-95 transition focus:outline-none">
-                            <svg id="kitab-svg" viewBox="0 0 120 120" class="w-full h-full drop-shadow-[0_10px_18px_rgba(6,78,59,0.28)]">
-                                <rect x="12" y="20" width="96" height="80" rx="8" fill="#065f46" stroke="#f59e0b" stroke-width="4"/>
-                                <path d="M18 28 Q39 22 60 32 L60 92 Q39 84 18 90 Z" fill="#fef3c7" stroke="#d97706" stroke-width="2"/>
-                                <path d="M60 32 Q81 22 102 28 L102 90 Q81 84 60 92 Z" fill="#fde68a" stroke="#d97706" stroke-width="2"/>
-                                <line x1="60" y1="30" x2="60" y2="94" stroke="#92400e" stroke-width="3"/>
-                                <line x1="25" y1="42" x2="52" y2="45" stroke="#92400e" stroke-width="2"/>
-                                <line x1="25" y1="53" x2="52" y2="56" stroke="#92400e" stroke-width="2"/>
-                                <line x1="25" y1="64" x2="52" y2="67" stroke="#92400e" stroke-width="2"/>
-                                <line x1="68" y1="45" x2="95" y2="42" stroke="#92400e" stroke-width="2"/>
-                                <line x1="68" y1="56" x2="95" y2="53" stroke="#92400e" stroke-width="2"/>
-                                <line x1="68" y1="67" x2="95" y2="64" stroke="#92400e" stroke-width="2"/>
-                            </svg>
-                        </button>
-                        <div class="mt-3 text-center">
-                            <span id="current-kitab-title" class="font-game text-emerald-800 text-base block">Risalah Ahlussunnah wal Jama'ah</span>
-                            <span class="text-[11px] text-emerald-700 font-semibold">Setiap 10 klik = +10 Skor Global &amp; Bait Ringkasan Kitab!</span>
-                        </div>
-                        <button onclick="finishSafariLevel()" class="touch-btn mt-4 px-5 py-2.5 bg-amber-500 hover:bg-amber-400 text-white font-game text-xs rounded-xl shadow transition">
-                            <i class="fa-solid fa-flag-checkered mr-1"></i> Selesaikan Level Ini
-                        </button>
+                <div class="grid grid-cols-1 md:grid-cols-12 gap-5 items-center">
+                    <div class="md:col-span-7 flex flex-col items-center space-y-3">
+                        <div id="puzzle-board-el" class="puzzle-board"></div>
+                        <p id="puzzle-hint-status" class="text-xs font-bold text-emerald-800 bg-emerald-50 px-4 py-2 rounded-xl border border-emerald-200 text-center">
+                            <i class="fa-solid fa-hand-pointer text-amber-500 mr-1"></i> Ketuk 2 potongan foto untuk menukar posisinya!
+                        </p>
                     </div>
 
-                    <div class="md:col-span-7 bg-white/80 border border-emerald-200 rounded-3xl p-4 flex flex-col justify-between space-y-3">
-                        <div class="flex items-center justify-between">
-                            <h4 class="font-game text-emerald-800 text-base"><i class="fa-solid fa-layer-group mr-1 text-emerald-600"></i> Koleksi &amp; Merge Kitab NU</h4>
-                            <span class="text-[11px] text-amber-700 font-bold">Gabungkan 2 kitab sama!</span>
+                    <div class="md:col-span-5 bg-emerald-50/90 border-2 border-emerald-200 rounded-3xl p-5 space-y-4 text-center">
+                        <div class="w-16 h-16 mx-auto rounded-2xl bg-white border-2 border-amber-400 flex items-center justify-center text-3xl text-amber-500 shadow-sm">
+                            <i class="fa-solid fa-image"></i>
                         </div>
-                        <div id="kitab-merge-list" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 max-h-64 overflow-y-auto pr-1"></div>
+                        <div class="space-y-1">
+                            <h4 class="font-game text-emerald-800 text-lg">Tantangan Foto Ulama</h4>
+                            <p id="puzzle-level-desc" class="text-xs text-slate-600 leading-relaxed">
+                                Susun semua potongan foto dengan tepat. Potongan yang sudah berada di posisi benar akan berbingkai <b>hijau</b>!
+                            </p>
+                        </div>
+                        <div class="bg-white p-3 rounded-2xl border border-emerald-200 text-xs text-emerald-900 space-y-1">
+                            <div class="flex justify-between"><span>Poin Selesai Puzzle:</span><b class="text-emerald-600">+10 Poin</b></div>
+                            <div class="flex justify-between"><span>Poin Tebak Tokoh Benar:</span><b class="text-amber-600">+15 Poin</b></div>
+                            <div class="flex justify-between"><span>Salah Tebak Tokoh:</span><b class="text-rose-600">-5 Poin</b></div>
+                        </div>
+                        <button onclick="shuffleCurrentPuzzle()" class="touch-btn w-full py-2.5 bg-amber-500 hover:bg-amber-400 text-white font-game text-xs rounded-xl shadow transition">
+                            <i class="fa-solid fa-shuffle mr-1"></i> Acak Ulang Potongan
+                        </button>
                     </div>
                 </div>
             </div>
 
         </div>
 
-        <!-- ================= MODAL RINGKASAN BAIT KITAB (SAFARI ILMU, AUTO-HIDE 10 DETIK) ================= -->
-        <div id="modal-kitab-summary" class="fixed inset-0 bg-emerald-950/75 backdrop-blur-sm z-[76] hidden flex items-center justify-center p-4">
-            <div class="glass-panel max-w-md w-full p-7 rounded-3xl text-center space-y-4 border-2 border-amber-400 shadow-2xl">
-                <div class="w-16 h-16 mx-auto rounded-full bg-emerald-100 border-2 border-emerald-400 flex items-center justify-center text-3xl text-emerald-700">
-                    <i class="fa-solid fa-book-open"></i>
+        <!-- ================= MODAL PILIHAN GANDA NAMA TOKOH ULAMA ================= -->
+        <div id="modal-puzzle-quiz" class="fixed inset-0 bg-emerald-950/75 backdrop-blur-sm z-[76] hidden flex items-center justify-center p-4">
+            <div class="glass-panel max-w-lg w-full p-6 sm:p-7 rounded-3xl text-center space-y-4 border-2 border-amber-400 shadow-2xl">
+                <div class="space-y-1">
+                    <span class="inline-block px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-extrabold border border-emerald-300">
+                        <i class="fa-solid fa-circle-check mr-1 text-emerald-600"></i> Puzzle Selesai! (+10 Poin)
+                    </span>
+                    <h3 class="font-game text-xl sm:text-2xl text-emerald-800">Siapakah Tokoh Ulama pada Foto Ini?</h3>
                 </div>
-                <span id="kitab-summary-badge" class="inline-block px-3 py-1 rounded-full bg-amber-100 text-amber-800 text-xs font-extrabold border border-amber-300">
-                    Ringkasan Isi Kitab (10 Klik)
-                </span>
-                <h3 id="kitab-summary-title" class="font-game text-xl text-emerald-800">Risalah Ahlussunnah wal Jama'ah</h3>
-                <p id="kitab-summary-verse" class="text-sm sm:text-base text-emerald-950 italic leading-relaxed bg-emerald-50 p-4 rounded-2xl border border-emerald-200"></p>
-                <div class="space-y-2 pt-1">
-                    <div class="text-xs font-bold text-slate-600">
-                        Pop-up akan tertutup otomatis dalam <span id="kitab-summary-countdown" class="font-game text-amber-600 text-sm">10</span> detik...
-                    </div>
-                    <button onclick="closeKitabSummaryModal()" class="touch-btn w-full py-2.5 bg-emerald-600 hover:bg-emerald-500 font-game text-white rounded-xl shadow transition text-sm">
-                        TUTUP &amp; LANJUTKAN
-                    </button>
+                <div class="w-40 h-40 mx-auto rounded-2xl overflow-hidden border-4 border-amber-400 shadow-lg bg-emerald-950">
+                    <img id="puzzle-quiz-img" src="" alt="Foto Tokoh Ulama" class="w-full h-full object-cover">
                 </div>
+                <div id="puzzle-quiz-options" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1"></div>
+                <p id="puzzle-quiz-feedback" class="text-xs font-bold min-h-[20px]"></p>
             </div>
         </div>
 
-        <!-- ================= MODAL WAKTU HABIS (QR CODE WEBSITE MTs ALMAARIF 01) ================= -->
+        <!-- ================= MODAL WAKTU HABIS ================= -->
         <div id="modal-timeout" class="fixed inset-0 bg-emerald-950/75 backdrop-blur-sm z-[75] hidden flex items-center justify-center p-4">
             <div class="glass-panel max-w-md w-full p-7 rounded-3xl text-center space-y-4 border-2 border-rose-400 shadow-2xl">
                 <div class="w-16 h-16 mx-auto rounded-full bg-rose-100 border-2 border-rose-400 flex items-center justify-center text-3xl text-rose-500">
@@ -577,7 +569,6 @@
                     <p class="text-sm text-slate-700">Skor kamu saat ini <b id="timeout-score" class="text-amber-600">0</b> (belum mencapai 150 poin). Tetap semangat belajar!</p>
                 </div>
 
-                <!-- QR Code Website Resmi (Tanpa diarahkan ke tab lain) -->
                 <div class="bg-white p-4 rounded-2xl border-2 border-emerald-200 shadow-inner space-y-2">
                     <p class="text-xs font-extrabold text-emerald-800 uppercase tracking-wide">
                         <i class="fa-solid fa-qrcode mr-1 text-emerald-600"></i> Pelajari NU Lebih Lanjut
@@ -599,7 +590,7 @@
             </div>
         </div>
 
-        <!-- ================= MODAL PENJELASAN SANTRI ADVENTURE (SAAT SALAH) ================= -->
+        <!-- ================= MODAL PENJELASAN SANTRI ADVENTURE ================= -->
         <div id="modal-sa-explain" class="fixed inset-0 bg-emerald-950/65 backdrop-blur-sm z-[72] hidden flex items-center justify-center p-4">
             <div class="glass-panel max-w-md w-full p-6 rounded-3xl text-center space-y-4 border-2 border-amber-400 shadow-2xl">
                 <div class="w-16 h-16 mx-auto rounded-full bg-rose-100 border-2 border-rose-400 flex items-center justify-center text-3xl text-rose-500">
@@ -613,7 +604,7 @@
             </div>
         </div>
 
-        <!-- ================= MODAL KUIS PENJAGA CAHAYA (SETELAH 3 ORB) ================= -->
+        <!-- ================= MODAL KUIS PENJAGA CAHAYA ================= -->
         <div id="modal-pc-quiz" class="fixed inset-0 bg-emerald-950/70 backdrop-blur-sm z-[72] hidden flex items-center justify-center p-4">
             <div class="glass-panel max-w-lg w-full p-6 rounded-3xl text-center space-y-4 border-2 border-amber-400 shadow-2xl">
                 <span class="inline-block px-3 py-1 rounded-full bg-amber-100 text-amber-800 text-xs font-extrabold border border-amber-300">
@@ -625,7 +616,7 @@
             </div>
         </div>
 
-        <!-- ================= MILESTONE 150 / RANK 1 SPREADSHEET & SPINNER HADIAH MODAL ================= -->
+        <!-- ================= MILESTONE & SPINNER HADIAH MODAL ================= -->
         <div id="modal-milestone" class="fixed inset-0 bg-emerald-950/75 backdrop-blur-md z-[78] hidden flex items-center justify-center p-4">
             <div class="glass-panel max-w-md w-full p-6 rounded-3xl text-center space-y-5 border-2 border-amber-400 shadow-2xl">
                 <div id="milestone-choice-view" class="space-y-4">
@@ -741,7 +732,6 @@
                         <i class="fa-solid fa-list mr-1"></i> Pilih Level Lain
                     </button>
                 </div>
-                <!-- Area Tombol Game Lain yang Belum Dikerjakan (Muncul saat semua level selesai) -->
                 <div id="other-games-container" class="hidden pt-2 border-t border-emerald-200 space-y-2">
                     <p class="text-xs font-extrabold text-emerald-800 uppercase tracking-wider">
                         <i class="fa-solid fa-gamepad mr-1 text-amber-500"></i> Lanjut ke Game yang Belum Dikerjakan:
@@ -777,9 +767,6 @@
 
     <!-- JavaScript Game Logic -->
     <script>
-        /* ==========================================================================
-           0. FULLSCREEN & KONFIGURASI GOOGLE SPREADSHEET
-           ========================================================================== */
         function requestAutoFullscreen() {
             const elem = document.documentElement;
             if (!document.fullscreenElement) {
@@ -799,15 +786,13 @@
 
         const DEFAULT_APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzUY0oKlWzcvuUR-lfEx91qmi6VoxCWMXvMpJ8o0gL9SAQBK4HAfVWrY5rxx5n8Ru5t/exec";
 
-        // Daftar metadata seluruh game untuk navigasi antar game
         const ALL_GAMES = [
             { key: 'santri-adventure', name: 'Santri Adventure', icon: 'fa-person-running', colorClass: 'bg-emerald-600 hover:bg-emerald-500' },
             { key: 'penjaga-cahaya', name: 'Penjaga Cahaya Aswaja', icon: 'fa-shield-halved', colorClass: 'bg-amber-500 hover:bg-amber-400' },
             { key: 'labirin-ilmu', name: 'Labirin Ilmu Nusantara', icon: 'fa-compass', colorClass: 'bg-teal-600 hover:bg-teal-500' },
-            { key: 'safari-ilmu', name: 'Safari Ilmu Singosari', icon: 'fa-book-quran', colorClass: 'bg-lime-600 hover:bg-lime-500' }
+            { key: 'safari-ilmu', name: 'Puzzle Ulama Aswaja', icon: 'fa-puzzle-piece', colorClass: 'bg-lime-600 hover:bg-lime-500' }
         ];
 
-        // Utility acak array (Fisher-Yates Shuffle)
         function shuffleArray(arr) {
             const copy = [...arr];
             for (let i = copy.length - 1; i > 0; i--) {
@@ -842,8 +827,6 @@
 
         const savedCustomUrl = safeStorageGet('aswaja_sheet_url_custom', '');
         let sheetWebAppUrl = (savedCustomUrl && savedCustomUrl.startsWith('http')) ? savedCustomUrl : DEFAULT_APPS_SCRIPT_URL;
-
-        // Skor Peringkat #1 dari Google Spreadsheet (bukan skor lokal!)
         let spreadsheetTopScore = null;
 
         async function fetchSpreadsheetTopScore() {
@@ -904,9 +887,6 @@
             } catch (e) {}
         }
 
-        /* ==========================================================================
-           1. AUDIO SYNTHESIZER
-           ========================================================================== */
         let audioCtx = null, soundEnabled = true;
         function initAudio() { try { if (!audioCtx) { const AC = window.AudioContext || window.webkitAudioContext; if (AC) audioCtx = new AC(); } } catch (e) {} }
         function playSound(type) {
@@ -941,9 +921,6 @@
             playSound('click');
         }
 
-        /* ==========================================================================
-           2. GLOBAL STATE, PROGRES LEVEL LOCK, TIMER & PERINGKAT 1 SPREADSHEET
-           ========================================================================== */
         let currentPlayer = '', currentOrg = '', currentGame = '', currentLevel = 'mudah';
         let currentQuestionIdx = 0, totalScore = 0, isProcessing = false;
         let lastMilestoneTriggered = 0;
@@ -951,15 +928,35 @@
         let highScores = [];
         try { highScores = JSON.parse(safeStorageGet('aswaja_edugame_scores', '[]')) || []; } catch (e) {}
 
-        // Catatan progres level yang sudah diselesaikan per game (untuk penguncian level)
+        // --- PROGRES LEVEL PER PESERTA (TERKUNCI KETAT) ---
         let levelProgress = {};
-        try {
-            levelProgress = JSON.parse(safeStorageGet('aswaja_level_progress', '{}')) || {};
-        } catch (e) { levelProgress = {}; }
+
+        function getProgressStorageKey() {
+            const safeName = (currentPlayer || 'guest').trim().toLowerCase().replace(/[^a-z0-9]/g, '_');
+            const safeOrg = (currentOrg || 'umum').trim().toLowerCase().replace(/[^a-z0-9]/g, '_');
+            return `aswaja_level_progress_${safeName}_${safeOrg}`;
+        }
+
+        function loadLevelProgress() {
+            try {
+                levelProgress = JSON.parse(safeStorageGet(getProgressStorageKey(), '{}')) || {};
+            } catch (e) {
+                levelProgress = {};
+            }
+        }
+
+        function saveLevelProgress() {
+            safeStorageSet(getProgressStorageKey(), JSON.stringify(levelProgress));
+        }
 
         function isLevelUnlocked(gameKey, levelKey) {
             if (levelKey === 'mudah') return true;
             const prog = levelProgress[gameKey] || {};
+            if (gameKey === 'safari-ilmu') {
+                if (levelKey === 'sedang') return !!prog.mudah;
+                if (levelKey === 'sulit') return !!(prog.mudah && prog.sedang);
+                return false;
+            }
             if (levelKey === 'sedang') return !!prog.mudah;
             if (levelKey === 'sulit') return !!prog.sedang;
             return false;
@@ -974,12 +971,17 @@
         function markLevelCompleted(gameKey, levelKey) {
             if (!levelProgress[gameKey]) levelProgress[gameKey] = {};
             levelProgress[gameKey][levelKey] = true;
-            safeStorageSet('aswaja_level_progress', JSON.stringify(levelProgress));
+            saveLevelProgress();
             updateLevelSelectUI();
         }
         function updateLevelSelectUI() {
             const sedangUnlocked = isLevelUnlocked(currentGame, 'sedang');
             const sulitUnlocked = isLevelUnlocked(currentGame, 'sulit');
+
+            const isPuzzle = currentGame === 'safari-ilmu';
+            document.getElementById('desc-level-mudah').innerText = isPuzzle ? 'Grid 2×2 • 90 Detik' : 'Timer: 90 Detik';
+            document.getElementById('desc-level-sedang').innerText = isPuzzle ? 'Grid 3×3 • 75 Detik' : 'Timer: 75 Detik';
+            document.getElementById('desc-level-sulit').innerText = isPuzzle ? 'Grid 4×4 • 60 Detik' : 'Timer: 60 Detik';
 
             const btnSedang = document.getElementById('btn-level-sedang');
             const iconSedang = document.getElementById('icon-level-sedang');
@@ -1014,20 +1016,21 @@
                 btnSulit.classList.remove('hover:border-rose-500');
                 iconSulit.className = 'fa-solid fa-lock';
                 statusSulit.className = 'text-[11px] font-bold text-rose-600';
-                statusSulit.innerHTML = '<i class="fa-solid fa-lock mr-1"></i> Selesaikan Sedang';
+                statusSulit.innerHTML = '<i class="fa-solid fa-lock mr-1"></i> ' + (isPuzzle && !isLevelUnlocked(currentGame, 'sedang') ? 'Selesaikan Mudah' : 'Selesaikan Sedang');
             }
         }
         function attemptStartLevel(levelKey) {
             if (!isLevelUnlocked(currentGame, levelKey)) {
                 playSound('wrong');
-                const reqText = levelKey === 'sedang' ? 'Mudah' : 'Sedang';
+                const reqText = (currentGame === 'safari-ilmu' && !levelProgress[currentGame]?.mudah)
+                    ? 'Mudah'
+                    : (levelKey === 'sedang' ? 'Mudah' : 'Sedang');
                 showMsgBox(`Level ${levelKey.toUpperCase()} masih terkunci! Selesaikan level ${reqText} terlebih dahulu untuk membukanya.`, 'Level Terkunci');
                 return;
             }
             startLevel(levelKey);
         }
 
-        // Menampilkan modal penyelesaian level beserta tombol pindah ke game lain jika semua level selesai
         function showCompletionModal(subtitleText) {
             document.getElementById('modal-score').innerText = totalScore;
             document.getElementById('modal-subtitle').innerText = subtitleText;
@@ -1071,7 +1074,6 @@
             selectGame(gameKey);
         }
 
-        // Timer Global per Level
         let gameTimerInterval = null;
         let remainingSeconds = 90;
         let timerPaused = false;
@@ -1113,7 +1115,6 @@
         function closeTimeoutModal() { document.getElementById('modal-timeout').classList.add('hidden'); }
         function retryFromTimeout() { closeTimeoutModal(); startLevel(currentLevel); }
 
-        // Animasi terbang poin dari area game menuju scoreboard header
         function animateFlyingScore(points, originEl) {
             const scoreBox = document.getElementById('header-score-box');
             if (!scoreBox) return;
@@ -1155,7 +1156,9 @@
             const orgInput = document.getElementById('player-org-input').value.trim();
             if (!nameInput) { showMsgBox("Silakan masukkan nama lengkap Anda terlebih dahulu!", "Nama Peserta Kosong"); return; }
             playSound('click');
-            currentPlayer = nameInput; currentOrg = orgInput || 'Umum';
+            currentPlayer = nameInput;
+            currentOrg = orgInput || 'Umum';
+            loadLevelProgress();
             totalScore = 0; lastMilestoneTriggered = 0; rank1PrizeClaimed = false;
             document.getElementById('total-score').innerText = totalScore;
             document.getElementById('display-player-badge').innerText = `${currentPlayer} — ${currentOrg}`;
@@ -1183,7 +1186,6 @@
             saveHighScore();
             logActivityToSpreadsheet(detail, points);
 
-            // Cek Peringkat 1 BERDASARKAN SPREADSHEET (bukan skor lokal!)
             if (points > 0 && totalScore > 0 && spreadsheetTopScore !== null && totalScore > spreadsheetTopScore && !rank1PrizeClaimed) {
                 rank1PrizeClaimed = true;
                 spreadsheetTopScore = totalScore;
@@ -1193,7 +1195,6 @@
                 return;
             }
 
-            // Cek kelipatan 150
             const currentMilestone = Math.floor(totalScore / 150) * 150;
             if (currentMilestone >= 150 && currentMilestone > lastMilestoneTriggered) {
                 lastMilestoneTriggered = currentMilestone;
@@ -1201,7 +1202,6 @@
             }
         }
 
-        // --- LOGIKA MILESTONE & SPINNER HADIAH (3 HADIAH + 3 ZONK BERSELANG-SELING) ---
         const wheelOptions = [
             { label: "KOTAK TAWASUTH", color: "#059669", textColor: "#ffffff", isZonk: false },
             { label: "ZONK", color: "#64748b", textColor: "#f8fafc", isZonk: true },
@@ -1306,7 +1306,6 @@
             requestAnimationFrame(animate);
         }
 
-        // Setelah ambil hadiah, poin tereset menjadi 0
         function finishAfterSpin() {
             document.getElementById('modal-milestone').classList.add('hidden');
             totalScore = 0;
@@ -1318,7 +1317,6 @@
             showMainMenu();
         }
 
-        // --- NAVIGASI ---
         async function showHighScores() {
             playSound('click');
             const listEl = document.getElementById('highscore-list');
@@ -1349,10 +1347,17 @@
         function closeHighScoreModal() { playSound('click'); document.getElementById('modal-highscore').classList.add('hidden'); }
         function resetScores() {
             playSound('click');
-            showConfirmBox("Reset data skor lokal di perangkat ini?", () => {
-                safeStorageSet('aswaja_edugame_scores', '[]'); highScores = []; totalScore = 0; lastMilestoneTriggered = 0; rank1PrizeClaimed = false;
+            showConfirmBox("Reset data skor lokal dan progres level di perangkat ini?", () => {
+                safeStorageSet('aswaja_edugame_scores', '[]');
+                highScores = [];
+                totalScore = 0;
+                lastMilestoneTriggered = 0;
+                rank1PrizeClaimed = false;
+                levelProgress = {};
+                saveLevelProgress();
                 document.getElementById('total-score').innerText = totalScore;
-                showMsgBox("Skor lokal berhasil direset!", "Berhasil");
+                updateLevelSelectUI();
+                showMsgBox("Skor lokal & progres level berhasil direset!", "Berhasil");
             }, "Reset Skor Lokal");
         }
         function quitGame() {
@@ -1375,7 +1380,7 @@
                 'santri-adventure': 'Santri Adventure (Runner)',
                 'penjaga-cahaya': 'Penjaga Cahaya Aswaja',
                 'labirin-ilmu': 'Ekspedisi Labirin Ilmu Nusantara',
-                'safari-ilmu': 'Safari Ilmu Singosari (Kitab Merge)'
+                'safari-ilmu': 'Puzzle Foto Ulama Aswaja'
             };
             document.getElementById('level-title').innerText = names[gameKey];
             updateLevelSelectUI();
@@ -1388,18 +1393,27 @@
             updateLevelSelectUI();
         }
         function startLevel(levelKey) {
+            if (!isLevelUnlocked(currentGame, levelKey)) {
+                playSound('wrong');
+                const reqText = (currentGame === 'safari-ilmu' && !levelProgress[currentGame]?.mudah)
+                    ? 'Mudah'
+                    : (levelKey === 'sedang' ? 'Mudah' : 'Sedang');
+                showMsgBox(`Level ${levelKey.toUpperCase()} masih terkunci! Selesaikan level ${reqText} terlebih dahulu untuk membukanya.`, 'Level Terkunci');
+                updateLevelSelectUI();
+                return;
+            }
             playSound('click'); closeModal(); currentLevel = levelKey; currentQuestionIdx = 0;
 
-            // Acak daftar soal setiap kali memulai level agar tiap user mendapat soal acak
             shuffledPcQuestions = shuffleArray(pcQuizBank);
             shuffledMazeQuestions = shuffleArray(mazeQuestions);
+            shuffledUlamaList = shuffleArray(ulamaPuzzleBank);
 
             document.getElementById('screen-level-select').classList.add('hidden');
             document.getElementById('screen-gameplay').classList.remove('hidden');
             document.getElementById('btn-home').classList.remove('hidden');
             const names = {
                 'santri-adventure': 'Santri Adventure', 'penjaga-cahaya': 'Penjaga Cahaya Aswaja',
-                'labirin-ilmu': 'Labirin Ilmu Nusantara', 'safari-ilmu': 'Safari Ilmu Singosari'
+                'labirin-ilmu': 'Labirin Ilmu Nusantara', 'safari-ilmu': 'Puzzle Ulama Aswaja'
             };
             document.getElementById('game-name-display').innerText = names[currentGame];
             const badge = document.getElementById('game-level-badge');
@@ -1421,7 +1435,8 @@
         }
         function nextQuestion() {
             currentQuestionIdx++;
-            if (currentQuestionIdx >= 8) {
+            const totalRounds = (currentGame === 'safari-ilmu') ? ulamaPuzzleBank.length : 8;
+            if (currentQuestionIdx >= totalRounds) {
                 stopAllCanvasLoops(); stopGameTimer(); playSound('light');
                 markLevelCompleted(currentGame, currentLevel);
                 if (typeof confetti === 'function') confetti({ particleCount: 120, spread: 80, origin: { y: 0.6 } });
@@ -1437,13 +1452,14 @@
             document.getElementById('game-penjaga-cahaya').classList.add('hidden');
             document.getElementById('game-labirin-ilmu').classList.add('hidden');
             document.getElementById('game-safari-ilmu').classList.add('hidden');
-            document.getElementById('progress-label').innerText = (currentGame === 'safari-ilmu' || currentGame === 'santri-adventure') ? 'Mode Game' : 'Progres Misi';
-            document.getElementById('question-progress').innerText = (currentGame === 'safari-ilmu' || currentGame === 'santri-adventure') ? currentLevel.toUpperCase() : `${currentQuestionIdx + 1} / 8`;
+            const totalRounds = (currentGame === 'safari-ilmu') ? ulamaPuzzleBank.length : 8;
+            document.getElementById('progress-label').innerText = (currentGame === 'santri-adventure') ? 'Mode Game' : 'Progres Misi';
+            document.getElementById('question-progress').innerText = (currentGame === 'santri-adventure') ? currentLevel.toUpperCase() : `${currentQuestionIdx + 1} / ${totalRounds}`;
 
             if (currentGame === 'santri-adventure') { document.getElementById('game-santri-adventure').classList.remove('hidden'); initSantriAdventure(); }
             else if (currentGame === 'penjaga-cahaya') { document.getElementById('game-penjaga-cahaya').classList.remove('hidden'); initPenjagaCahayaQuestion(); }
             else if (currentGame === 'labirin-ilmu') { document.getElementById('game-labirin-ilmu').classList.remove('hidden'); initLabirinIlmuQuestion(); }
-            else if (currentGame === 'safari-ilmu') { document.getElementById('game-safari-ilmu').classList.remove('hidden'); initSafariClicker(); }
+            else if (currentGame === 'safari-ilmu') { document.getElementById('game-safari-ilmu').classList.remove('hidden'); initUlamaPuzzleQuestion(); }
         }
         function resetCurrentQuestion() { if (isProcessing) return; playSound('click'); loadQuestion(); }
 
@@ -1455,7 +1471,7 @@
         }
 
         /* ==========================================================================
-           3. GAME 1: SANTRI ADVENTURE (RUNNER + TOUCH/SWIPE + PENJELASAN)
+           3. GAME 1: SANTRI ADVENTURE
            ========================================================================== */
         let saAnimId = null, saLane = 1, saGates = [], saProgress = 0, saIlmuCount = 0, saSpawnTimer = 0;
         const saGoodLabels = ["Tawassuth", "Tawazun", "Tasamuh", "I'tidal", "Ukhuwah", "Shalawat", "Qanun Asasi", "Wali Songo", "Cinta Tanah Air"];
@@ -1573,7 +1589,7 @@
         }
 
         /* ==========================================================================
-           4. GAME 2: PENJAGA CAHAYA ASWAJA (SOAL ACAK + OPSI ACAK + TOUCH CONTROLS)
+           4. GAME 2: PENJAGA CAHAYA ASWAJA
            ========================================================================== */
         const penjagaMissionsData = {
             mudah: [{ prompt: "Tangkap 3 Prinsip Sikap Aswaja!", good: ["Tawassuth", "Tawazun", "Tasamuh", "I'tidal"], bad: ["Tatharruf", "Ta'ashub"] }],
@@ -1687,7 +1703,7 @@
         }
 
         /* ==========================================================================
-           5. GAME 3: LABIRIN ILMU NUSANTARA (SOAL ACAK + SWIPE + D-PAD BESAR)
+           5. GAME 3: LABIRIN ILMU NUSANTARA
            ========================================================================== */
         const mazeLayout = [
             [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],[1,0,0,0,1,0,0,0,0,0,1,0,0,0,1],[1,0,1,0,1,0,1,1,1,0,1,0,1,0,1],
@@ -1895,165 +1911,201 @@
         }
 
         /* ==========================================================================
-           6. GAME 4: SAFARI ILMU SINGOSARI (MERGE CLICKER + RINGKASAN BERGILIR & MERGE)
+           6. GAME 4: PUZZLE FOTO TOKOH ULAMA ASWAJA
            ========================================================================== */
-        const kitabList = [
+        const ulamaPuzzleBank = [
             {
-                id: 1, name: "Risalah Ahlussunnah wal Jama'ah", cost: 10, power: 2, owned: 1, level: 1,
-                summary: "Menegaskan pedoman beragama ala Ahlussunnah wal Jama'ah, menjaga tradisi salafus shalih, serta mewaspadai paham yang menyimpang dari jalan para ulama."
+                name: "KH. Hasyim Asy'ari",
+                url: "https://lh3.googleusercontent.com/d/1dLKZG0BgH74OPjQ2N1goSzHg17btVHpF",
+                fallback: "https://drive.google.com/thumbnail?id=1dLKZG0BgH74OPjQ2N1goSzHg17btVHpF&sz=w600"
             },
             {
-                id: 2, name: "Adabul 'Alim wal Muta'allim", cost: 25, power: 5, owned: 0, level: 1,
-                summary: "Menguraikan akhlak mulia seorang guru dan murid dalam menuntut ilmu, mengutamakan adab, keikhlasan niat, serta keberkahan ilmu di atas segalanya."
+                name: "KH. Abdul Wahab Hasbullah",
+                url: "https://lh3.googleusercontent.com/d/1KJ9I4YaynPt7wRMyPSSUAfrQlG3lKKhH",
+                fallback: "https://drive.google.com/thumbnail?id=1KJ9I4YaynPt7wRMyPSSUAfrQlG3lKKhH&sz=w600"
             },
             {
-                id: 3, name: "Qanun Asasi Nahdlatul Ulama", cost: 50, power: 10, owned: 0, level: 1,
-                summary: "Menjadi landasan dasar berdirinya NU yang menyeru persatuan ulama dan umat dalam bingkai Islam rahmatan lil 'alamin di Nusantara."
+                name: "KH. Bisri Syansuri",
+                url: "https://lh3.googleusercontent.com/d/1_tXgfbXaHF_DGRnZ19X2TWclZ1i9UZ2t",
+                fallback: "https://drive.google.com/thumbnail?id=1_tXgfbXaHF_DGRnZ19X2TWclZ1i9UZ2t&sz=w600"
             },
             {
-                id: 4, name: "At-Tibyan fi Nahyi 'an Muqatha'atil Arham", cost: 90, power: 18, owned: 0, level: 1,
-                summary: "Mengingatkan umat Islam agar selalu menjalin silaturahmi, menghindari perpecahan, dan tidak memutus hubungan persaudaraan walau berbeda pandangan."
+                name: "KH. Masykur",
+                url: "https://lh3.googleusercontent.com/d/1tcoGmbu53yuzzGINQ_150Kabi2zCc9bt",
+                fallback: "https://drive.google.com/thumbnail?id=1tcoGmbu53yuzzGINQ_150Kabi2zCc9bt&sz=w600"
             },
             {
-                id: 5, name: "Nurul Mubin fi Mahabbati Sayyidil Mursalin", cost: 150, power: 30, owned: 0, level: 1,
-                summary: "Mengajak kaum muslimin menumbuhkan kecintaan tulus kepada Nabi Muhammad SAW dengan meneladani akhlak, sunnah, dan perjuangan beliau."
+                name: "KH. Tholhah Hasan",
+                url: "https://lh3.googleusercontent.com/d/1ge_0v8tQzG6hZQJbeQhtsdXZwVgaFUjx",
+                fallback: "https://drive.google.com/thumbnail?id=1ge_0v8tQzG6hZQJbeQhtsdXZwVgaFUjx&sz=w600"
             },
             {
-                id: 6, name: "Mawa'idz KH. Hasyim Asy'ari", cost: 240, power: 50, owned: 0, level: 1,
-                summary: "Kumpulan nasihat kebangsaan dan keagamaan Hadratussyaikh agar umat bersatu, berakhlak luhur, dan menjaga kedamaian bangsa Indonesia."
+                name: "KH. Basori Alwi",
+                url: "https://lh3.googleusercontent.com/d/1KQ_2PaasG2mv5l2ID74DKTxRaiwPIVap",
+                fallback: "https://drive.google.com/thumbnail?id=1KQ_2PaasG2mv5l2ID74DKTxRaiwPIVap&sz=w600"
+            },
+            {
+                name: "KH. Badawi Umar",
+                url: "https://lh3.googleusercontent.com/d/1SUYHs7AN2jbN7gRPrhuHjVieAZadxlP9",
+                fallback: "https://drive.google.com/thumbnail?id=1SUYHs7AN2jbN7gRPrhuHjVieAZadxlP9&sz=w600"
+            },
+            {
+                name: "KH. Thohir",
+                url: "https://lh3.googleusercontent.com/d/1u4iV7vGxTq04aJirkroCxP5eTtlE82GC",
+                fallback: "https://drive.google.com/thumbnail?id=1u4iV7vGxTq04aJirkroCxP5eTtlE82GC&sz=w600"
             }
         ];
-        let clickerPoints = 0, clickCountForGlobal = 0;
-        let kitabSummaryInterval = null, kitabSummaryTimeout = null;
-        let activeKitabId = 1;
-        let kitabRotationIdx = 0;
 
-        function getClickPower() { return kitabList.reduce((s, k) => s + (k.owned * k.power * k.level), 0); }
-        function initSafariClicker() {
-            clickerPoints = 0; clickCountForGlobal = 0; activeKitabId = 1; kitabRotationIdx = 0;
-            document.getElementById('current-kitab-title').innerText = kitabList[0].name;
-            renderKitabMergeList();
-            document.getElementById('clicker-points').innerText = clickerPoints;
-            document.getElementById('clicker-power').innerText = getClickPower();
+        let shuffledUlamaList = shuffleArray(ulamaPuzzleBank);
+        let puzzleGridSize = 2;
+        let puzzleTiles = [];
+        let puzzleSelectedSlot = null;
+        let puzzleMoves = 0;
+        let activeUlamaObj = null;
+        let activeUlamaImgUrl = "";
+
+        function getPuzzleGridForLevel(lvl) {
+            if (lvl === 'mudah') return 2;
+            if (lvl === 'sedang') return 3;
+            return 4;
         }
 
-        // Menampilkan pop-up ringkasan isi kitab (bisa spesifik hasil merge, atau bergantian dari semua kitab)
-        function showKitabSummaryPopup(specificKitab = null, badgeText = "Ringkasan Isi Kitab (10 Klik)") {
-            let selected;
-            if (specificKitab) {
-                selected = specificKitab;
-            } else {
-                selected = kitabList[kitabRotationIdx % kitabList.length];
-                kitabRotationIdx = (kitabRotationIdx + 1) % kitabList.length;
+        function initUlamaPuzzleQuestion() {
+            puzzleGridSize = getPuzzleGridForLevel(currentLevel);
+            activeUlamaObj = shuffledUlamaList[currentQuestionIdx % shuffledUlamaList.length];
+            activeUlamaImgUrl = activeUlamaObj.url;
+            puzzleMoves = 0;
+            puzzleSelectedSlot = null;
+
+            document.getElementById('puzzle-moves').innerText = puzzleMoves;
+            document.getElementById('puzzle-grid-label').innerText = `${puzzleGridSize}×${puzzleGridSize}`;
+            document.getElementById('puzzle-hint-status').innerHTML = '<i class="fa-solid fa-hand-pointer text-amber-500 mr-1"></i> Ketuk 2 potongan foto untuk menukar posisinya!';
+            document.getElementById('puzzle-board-el').classList.remove('puzzle-win');
+
+            const testImg = new Image();
+            testImg.onload = () => { activeUlamaImgUrl = activeUlamaObj.url; renderPuzzleBoard(); };
+            testImg.onerror = () => { activeUlamaImgUrl = activeUlamaObj.fallback; renderPuzzleBoard(); };
+            testImg.src = activeUlamaObj.url;
+
+            shuffleCurrentPuzzle();
+        }
+
+        function shuffleCurrentPuzzle() {
+            const total = puzzleGridSize * puzzleGridSize;
+            const solved = Array.from({ length: total }, (_, i) => i);
+            let arr = shuffleArray(solved);
+            if (arr.every((v, i) => v === i) && total > 1) {
+                [arr[0], arr[1]] = [arr[1], arr[0]];
             }
-
-            document.getElementById('kitab-summary-badge').innerText = badgeText;
-            document.getElementById('kitab-summary-title').innerText = selected.name;
-            document.getElementById('kitab-summary-verse').innerText = `"${selected.summary}"`;
-            let count = 10;
-            document.getElementById('kitab-summary-countdown').innerText = count;
-            document.getElementById('modal-kitab-summary').classList.remove('hidden');
-            timerPaused = true;
-
-            if (kitabSummaryInterval) clearInterval(kitabSummaryInterval);
-            if (kitabSummaryTimeout) clearTimeout(kitabSummaryTimeout);
-
-            kitabSummaryInterval = setInterval(() => {
-                count--;
-                if (count >= 0) document.getElementById('kitab-summary-countdown').innerText = count;
-            }, 1000);
-
-            kitabSummaryTimeout = setTimeout(() => {
-                closeKitabSummaryModal();
-            }, 10000);
+            puzzleTiles = arr;
+            puzzleSelectedSlot = null;
+            puzzleMoves = 0;
+            document.getElementById('puzzle-moves').innerText = puzzleMoves;
+            renderPuzzleBoard();
         }
 
-        function closeKitabSummaryModal() {
-            if (kitabSummaryInterval) { clearInterval(kitabSummaryInterval); kitabSummaryInterval = null; }
-            if (kitabSummaryTimeout) { clearTimeout(kitabSummaryTimeout); kitabSummaryTimeout = null; }
-            document.getElementById('modal-kitab-summary').classList.add('hidden');
-            timerPaused = false;
-        }
+        function renderPuzzleBoard() {
+            const board = document.getElementById('puzzle-board-el');
+            board.innerHTML = '';
+            board.style.gridTemplateColumns = `repeat(${puzzleGridSize}, 1fr)`;
+            board.style.gridTemplateRows = `repeat(${puzzleGridSize}, 1fr)`;
 
-        function finishSafariLevel() {
-            stopGameTimer(); playSound('light');
-            markLevelCompleted('safari-ilmu', currentLevel);
-            if (typeof confetti === 'function') confetti({ particleCount: 100, spread: 70 });
-            const msg = isAllLevelsCompleted('safari-ilmu')
-                ? `Alhamdulillah! Semua level Safari Ilmu Singosari selesai! Silakan pindah ke game lain yang belum dikerjakan.`
-                : `Alhamdulillah! Level ${currentLevel.toUpperCase()} Safari Ilmu Singosari selesai! Level berikutnya kini terbuka.`;
-            showCompletionModal(msg);
-        }
+            const bgSize = `${puzzleGridSize * 100}% ${puzzleGridSize * 100}%`;
 
-        function clickKitab() {
-            playSound('click');
-            const gain = getClickPower(); clickerPoints += gain; clickCountForGlobal++;
-            document.getElementById('clicker-points').innerText = clickerPoints;
-            const svg = document.getElementById('kitab-svg');
-            svg.classList.remove('book-animate'); void svg.offsetWidth; svg.classList.add('book-animate');
-            const container = document.getElementById('main-kitab-btn').parentElement;
-            const fp = document.createElement('div');
-            fp.className = 'floating-point text-xl'; fp.innerText = `+${gain}`;
-            fp.style.left = '50%'; fp.style.top = '40%'; container.appendChild(fp);
-            setTimeout(() => fp.remove(), 750);
-            if (clickCountForGlobal >= 10) {
-                clickCountForGlobal = 0;
-                updateScore(10, 'Safari Ilmu: Membaca Kitab NU', document.getElementById('main-kitab-btn'));
-                showKitabSummaryPopup(null, "Ringkasan Isi Kitab (10 Klik)");
-            }
-            renderKitabMergeList();
-        }
+            puzzleTiles.forEach((pieceIdx, slotIdx) => {
+                const tile = document.createElement('div');
+                const row = Math.floor(pieceIdx / puzzleGridSize);
+                const col = pieceIdx % puzzleGridSize;
+                const posX = puzzleGridSize === 1 ? 0 : (col / (puzzleGridSize - 1)) * 100;
+                const posY = puzzleGridSize === 1 ? 0 : (row / (puzzleGridSize - 1)) * 100;
 
-        function buyKitab(id) {
-            const k = kitabList.find(item => item.id === id);
-            if (!k || clickerPoints < k.cost) return;
-            clickerPoints -= k.cost; k.owned++; k.cost = Math.floor(k.cost * 1.45);
-            activeKitabId = k.id;
-            playSound('correct');
-            document.getElementById('current-kitab-title').innerText = k.name;
-            document.getElementById('clicker-points').innerText = clickerPoints;
-            document.getElementById('clicker-power').innerText = getClickPower();
-            updateScore(5, `Buka Kitab: ${k.name}`, document.getElementById('kitab-merge-list'));
-            renderKitabMergeList();
-        }
+                tile.className = 'puzzle-tile';
+                if (puzzleSelectedSlot === slotIdx) tile.classList.add('selected');
+                if (pieceIdx === slotIdx) tile.classList.add('correct-pos');
 
-        function mergeKitab(id) {
-            const k = kitabList.find(item => item.id === id);
-            if (!k || k.owned < 2) return;
-            k.owned -= 2; k.level++;
-            activeKitabId = k.id;
-            document.getElementById('current-kitab-title').innerText = k.name;
-            playSound('light');
-            if (typeof confetti === 'function') confetti({ particleCount: 50, spread: 60 });
-            document.getElementById('clicker-power').innerText = getClickPower();
-            updateScore(15, `Merge Kitab Lv.${k.level}: ${k.name}`, document.getElementById('kitab-merge-list'));
-            renderKitabMergeList();
-            // Prioritaskan menampilkan pop-up isi kitab yang baru saja berhasil di-merge
-            showKitabSummaryPopup(k, `Berhasil Merge ke Lv.${k.level}!`);
-        }
+                tile.style.backgroundImage = `url('${activeUlamaImgUrl}')`;
+                tile.style.backgroundSize = bgSize;
+                tile.style.backgroundPosition = `${posX}% ${posY}%`;
 
-        function renderKitabMergeList() {
-            const listEl = document.getElementById('kitab-merge-list'); listEl.innerHTML = '';
-            kitabList.forEach(k => {
-                const canBuy = clickerPoints >= k.cost, canMerge = k.owned >= 2;
-                listEl.innerHTML += `
-                    <div class="p-3 rounded-2xl bg-emerald-50 border ${canMerge ? 'border-amber-400' : 'border-emerald-200'} flex flex-col justify-between space-y-2 shadow-sm">
-                        <div>
-                            <div class="flex items-center justify-between">
-                                <span class="text-[11px] font-bold px-2 py-0.5 rounded bg-white text-amber-600 border border-amber-200">Lv.${k.level}</span>
-                                <span class="text-[11px] font-bold text-emerald-800">Dimiliki: ${k.owned}</span>
-                            </div>
-                            <h5 class="font-bold text-xs sm:text-sm text-emerald-950 mt-1 leading-tight">${k.name}</h5>
-                            <p class="text-[10px] text-lime-700 font-semibold">+${k.power * k.level} poin / klik</p>
-                        </div>
-                        <div class="flex gap-1.5">
-                            <button onclick="buyKitab(${k.id})" ${canBuy ? '' : 'disabled'} class="touch-btn flex-1 py-2 rounded-lg text-[11px] font-game transition ${canBuy ? 'bg-emerald-600 hover:bg-emerald-500 text-white' : 'bg-emerald-100 text-emerald-400 cursor-not-allowed'}">
-                                Beli (${k.cost})
-                            </button>
-                            ${canMerge ? `<button onclick="mergeKitab(${k.id})" class="touch-btn px-3 py-2 rounded-lg bg-amber-500 hover:bg-amber-400 text-white text-[11px] font-game">MERGE</button>` : ''}
-                        </div>
-                    </div>`;
+                tile.onclick = () => onPuzzleTileClick(slotIdx);
+                board.appendChild(tile);
             });
+        }
+
+        function onPuzzleTileClick(slotIdx) {
+            if (isProcessing) return;
+            playSound('click');
+
+            if (puzzleSelectedSlot === null) {
+                puzzleSelectedSlot = slotIdx;
+                renderPuzzleBoard();
+            } else if (puzzleSelectedSlot === slotIdx) {
+                puzzleSelectedSlot = null;
+                renderPuzzleBoard();
+            } else {
+                const tmp = puzzleTiles[puzzleSelectedSlot];
+                puzzleTiles[puzzleSelectedSlot] = puzzleTiles[slotIdx];
+                puzzleTiles[slotIdx] = tmp;
+                puzzleSelectedSlot = null;
+                puzzleMoves++;
+                document.getElementById('puzzle-moves').innerText = puzzleMoves;
+                renderPuzzleBoard();
+
+                const isSolved = puzzleTiles.every((val, idx) => val === idx);
+                if (isSolved) {
+                    isProcessing = true;
+                    timerPaused = true;
+                    playSound('light');
+                    const board = document.getElementById('puzzle-board-el');
+                    board.classList.add('puzzle-win');
+                    document.getElementById('puzzle-hint-status').innerHTML = '<i class="fa-solid fa-circle-check text-emerald-600 mr-1"></i> MasyaAllah! Puzzle tersusun sempurna!';
+                    updateScore(10, `Puzzle Ulama Selesai: ${activeUlamaObj.name}`, board);
+                    setTimeout(showPuzzleQuizModal, 700);
+                }
+            }
+        }
+
+        function showPuzzleQuizModal() {
+            const imgEl = document.getElementById('puzzle-quiz-img');
+            imgEl.src = activeUlamaImgUrl;
+            document.getElementById('puzzle-quiz-feedback').innerText = '';
+
+            const distractors = shuffleArray(
+                ulamaPuzzleBank.filter(u => u.name !== activeUlamaObj.name)
+            ).slice(0, 3);
+            const options = shuffleArray([activeUlamaObj.name, ...distractors.map(d => d.name)]);
+
+            const optBox = document.getElementById('puzzle-quiz-options');
+            optBox.innerHTML = '';
+            options.forEach(optName => {
+                const btn = document.createElement('button');
+                btn.className = 'touch-btn w-full py-3 px-3 rounded-xl bg-emerald-50 hover:bg-emerald-100 border-2 border-emerald-300 font-bold text-emerald-900 transition text-sm';
+                btn.innerText = optName;
+                btn.onclick = () => {
+                    if (optName === activeUlamaObj.name) {
+                        playSound('correct');
+                        document.getElementById('puzzle-quiz-feedback').className = 'text-xs font-bold text-emerald-600';
+                        document.getElementById('puzzle-quiz-feedback').innerText = `Benar! Beliau adalah ${activeUlamaObj.name}.`;
+                        updateScore(15, `Tebak Tokoh Ulama Benar: ${activeUlamaObj.name}`, btn);
+                        Array.from(optBox.children).forEach(b => b.disabled = true);
+                        setTimeout(() => {
+                            document.getElementById('modal-puzzle-quiz').classList.add('hidden');
+                            timerPaused = false;
+                            nextQuestion();
+                        }, 950);
+                    } else {
+                        playSound('wrong');
+                        document.getElementById('puzzle-quiz-feedback').className = 'text-xs font-bold text-rose-600';
+                        document.getElementById('puzzle-quiz-feedback').innerText = 'Kurang tepat (-5 Poin). Coba pilih nama tokoh lain!';
+                        updateScore(-5, `Salah Tebak Tokoh Ulama: ${optName}`, btn);
+                        btn.classList.add('bg-rose-100', 'border-rose-400', 'text-rose-700');
+                        btn.disabled = true;
+                    }
+                };
+                optBox.appendChild(btn);
+            });
+
+            document.getElementById('modal-puzzle-quiz').classList.remove('hidden');
         }
 
         /* ==========================================================================
@@ -2075,7 +2127,6 @@
         });
         window.addEventListener('keyup', (e) => { keysPressed[e.key] = false; });
 
-        // Inisialisasi
         updateDbStatusIndicator();
         fetchSpreadsheetTopScore();
         showMainMenu();
