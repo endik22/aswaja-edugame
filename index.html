@@ -234,7 +234,7 @@
                 </div>
                 <h2 class="font-game text-3xl sm:text-4xl text-emerald-800">Pilih Arena Aswaja Edugame!</h2>
                 <p class="text-slate-600 text-xs sm:text-sm max-w-2xl mx-auto">
-                    Raih kelipatan <b>150 poin</b> atau jadilah <b>Peringkat 1 Spreadsheet</b> untuk memutar <b>Spinner Hadiah</b> (Kotak Tawasuth, Tawazun, I'tidal)!
+                    Raih kelipatan <b>150 poin</b> atau jadilah <b>Peringkat 1 Spreadsheet</b> untuk memutar <b>Spinner Hadiah</b> (Kotak Tawasuth, Tawazun, I'tidal, atau Zonk)!
                 </p>
                 <div class="flex flex-wrap justify-center gap-3 pt-2">
                     <button onclick="showHighScores()" class="touch-btn px-5 py-3 bg-emerald-600 hover:bg-emerald-500 rounded-xl text-sm font-bold text-white shadow-md transition flex items-center">
@@ -1201,11 +1201,14 @@
             }
         }
 
-        // --- LOGIKA MILESTONE & SPINNER HADIAH (3 PILIHAN: TAWASUTH, TAWAZUN, I'TIDAL) ---
+        // --- LOGIKA MILESTONE & SPINNER HADIAH (3 HADIAH + 3 ZONK BERSELANG-SELING) ---
         const wheelOptions = [
-            { label: "KOTAK TAWASUTH", color: "#059669", textColor: "#ffffff" },
-            { label: "KOTAK TAWAZUN", color: "#d97706", textColor: "#ffffff" },
-            { label: "KOTAK I'TIDAL", color: "#0284c7", textColor: "#ffffff" }
+            { label: "KOTAK TAWASUTH", color: "#059669", textColor: "#ffffff", isZonk: false },
+            { label: "ZONK", color: "#64748b", textColor: "#f8fafc", isZonk: true },
+            { label: "KOTAK TAWAZUN", color: "#d97706", textColor: "#ffffff", isZonk: false },
+            { label: "ZONK", color: "#475569", textColor: "#f8fafc", isZonk: true },
+            { label: "KOTAK I'TIDAL", color: "#0284c7", textColor: "#ffffff", isZonk: false },
+            { label: "ZONK", color: "#334155", textColor: "#f8fafc", isZonk: true }
         ];
         let wheelAngle = 0, isSpinning = false;
 
@@ -1258,8 +1261,8 @@
                 ctx.fillStyle = opt.color; ctx.fill();
                 ctx.strokeStyle = '#fef3c7'; ctx.lineWidth = 3; ctx.stroke();
                 ctx.save(); ctx.translate(cx, cy); ctx.rotate(start + arc / 2);
-                ctx.textAlign = 'right'; ctx.fillStyle = opt.textColor; ctx.font = 'bold 13px Fredoka One, sans-serif';
-                ctx.fillText(opt.label, r - 14, 5); ctx.restore();
+                ctx.textAlign = 'right'; ctx.fillStyle = opt.textColor; ctx.font = opt.isZonk ? 'bold 12px Fredoka One, sans-serif' : 'bold 10.5px Fredoka One, sans-serif';
+                ctx.fillText(opt.label, r - 12, 4); ctx.restore();
             });
             ctx.beginPath(); ctx.arc(cx, cy, 18, 0, Math.PI * 2); ctx.fillStyle = '#f59e0b'; ctx.fill();
             ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.stroke();
@@ -1285,9 +1288,16 @@
                     const pointerAngle = (Math.PI * 1.5 - normAngle + Math.PI * 2) % (Math.PI * 2);
                     const idx = Math.floor(pointerAngle / ((Math.PI * 2) / wheelOptions.length));
                     const winner = wheelOptions[idx];
-                    playSound('light');
-                    if (typeof confetti === 'function') confetti({ particleCount: 100, spread: 70, origin: { y: 0.5 } });
-                    document.getElementById('spinner-result').innerHTML = `SELAMAT! Anda mendapatkan: <span class="text-amber-600 underline">${winner.label}</span>`;
+                    if (winner.isZonk) {
+                        playSound('wrong');
+                        document.getElementById('spinner-result').innerHTML = `YAH, <span class="text-rose-600 underline">ZONK!</span> Belum beruntung, tetap semangat!`;
+                        document.getElementById('btn-after-spin').innerText = 'TUTUP & RESET SKOR (0)';
+                    } else {
+                        playSound('light');
+                        if (typeof confetti === 'function') confetti({ particleCount: 100, spread: 70, origin: { y: 0.5 } });
+                        document.getElementById('spinner-result').innerHTML = `SELAMAT! Anda mendapatkan: <span class="text-amber-600 underline">${winner.label}</span>`;
+                        document.getElementById('btn-after-spin').innerText = 'AMBIL HADIAH & RESET SKOR (0)';
+                    }
                     document.getElementById('btn-spin').classList.add('hidden');
                     document.getElementById('btn-after-spin').classList.remove('hidden');
                     logActivityToSpreadsheet(`Spin Hadiah: ${winner.label}`, 0);
