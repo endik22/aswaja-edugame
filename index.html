@@ -1,0 +1,2074 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Aswaja Edugame - MTs Almaarif 01 Singosari</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Canvas Confetti CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Fredoka+One&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+
+        :root {
+            --bg-bright: #eef7f1;
+            --primary-green: #0f6b47;
+            --sage-green: #9CAF88;
+            --accent-amber: #d97706;
+            --text-dark: #0f2f23;
+        }
+
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: var(--bg-bright);
+            color: var(--text-dark);
+            user-select: none;
+            -webkit-user-select: none;
+            overflow-x: hidden;
+            touch-action: manipulation;
+            background-image: linear-gradient(160deg, rgba(240, 253, 244, 0.84) 0%, rgba(209, 250, 229, 0.86) 50%, rgba(236, 253, 245, 0.90) 100%),
+                              url('https://sarpras-integrated.vercel.app/mts-utama.jpeg');
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+        }
+
+        .font-game {
+            font-family: 'Fredoka One', cursive;
+            letter-spacing: 0.02em;
+        }
+
+        /* Glassmorphism Cerah & Humanis */
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.88);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border: 1.5px solid rgba(15, 107, 71, 0.18);
+            box-shadow: 0 12px 32px rgba(6, 78, 59, 0.12), 0 2px 6px rgba(0, 0, 0, 0.04);
+        }
+
+        /* Logo tanpa tepian putih dengan bayangan halus menyatu */
+        .logo-blend {
+            background: transparent !important;
+            filter: drop-shadow(0 6px 14px rgba(6, 78, 59, 0.32));
+            transition: transform 0.25s ease;
+        }
+        .logo-blend:hover {
+            transform: scale(1.05);
+        }
+
+        /* Canvas Touch Optimization */
+        canvas {
+            touch-action: none;
+        }
+
+        /* Tombol Sentuh Besar Ramah Monitor Touchscreen & HP */
+        .touch-btn {
+            touch-action: manipulation;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .touch-btn:active {
+            transform: scale(0.93);
+        }
+
+        /* Penyesuaian proporsi khusus PC Monitor Vertikal (Portrait) */
+        @media (orientation: portrait) and (min-width: 700px) {
+            body { font-size: 18px; }
+            main { max-width: 96% !important; padding: 1.5rem !important; }
+            #screen-login { max-width: 78% !important; padding: 3rem !important; }
+            #screen-main-menu .grid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 1.5rem !important; }
+            canvas { width: 100% !important; height: auto !important; max-width: 100% !important; }
+            .glass-panel { padding: 1.75rem !important; }
+            .touch-dpad-btn { width: 4.5rem !important; height: 4.5rem !important; font-size: 1.5rem !important; }
+        }
+
+        /* Penyesuaian khusus Monitor Horizontal Besar */
+        @media (orientation: landscape) and (min-width: 1200px) {
+            .touch-dpad-btn { width: 3.75rem !important; height: 3.75rem !important; font-size: 1.25rem !important; }
+        }
+
+        /* Animasi Lembaran Kitab Terbuka */
+        @keyframes book-flip {
+            0% { transform: scale(1) rotateY(0deg); }
+            40% { transform: scale(1.12) rotateY(-18deg); }
+            100% { transform: scale(1) rotateY(0deg); }
+        }
+        .book-animate { animation: book-flip 0.25s ease-out; }
+
+        /* Animasi floating poin clicker */
+        @keyframes float-up {
+            0% { opacity: 1; transform: translateY(0) scale(1); }
+            100% { opacity: 0; transform: translateY(-60px) scale(1.3); }
+        }
+        .floating-point {
+            position: absolute;
+            pointer-events: none;
+            animation: float-up 0.75s ease-out forwards;
+            font-family: 'Fredoka One', cursive;
+            color: #d97706;
+            text-shadow: 0 2px 4px rgba(255,255,255,0.9);
+            z-index: 20;
+        }
+
+        /* Animasi Terbang Poin ke Area Skor */
+        .flying-score-badge {
+            position: fixed;
+            z-index: 9999;
+            pointer-events: none;
+            font-family: 'Fredoka One', cursive;
+            font-size: 1.5rem;
+            padding: 0.25rem 0.75rem;
+            border-radius: 9999px;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
+            transition: transform 0.85s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.85s ease;
+            transform: translate(-50%, -50%) scale(1);
+        }
+        @keyframes score-bump {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.22); }
+        }
+        .score-bump {
+            animation: score-bump 0.35s ease;
+        }
+
+        /* Pulse pelan untuk kartu modal */
+        @keyframes pulse-soft {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.015); }
+        }
+        .animate-pulse-soft { animation: pulse-soft 3s infinite ease-in-out; }
+
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #dcfce7; }
+        ::-webkit-scrollbar-thumb { background: #10b981; border-radius: 4px; }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between relative">
+
+    <!-- Header & Scoreboard Bar -->
+    <header class="glass-panel sticky top-0 z-50 px-4 py-3 border-b border-emerald-600/20">
+        <div class="max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center space-x-3 cursor-pointer" onclick="showMainMenu()">
+                <div class="w-12 h-12 sm:w-14 sm:h-14 flex items-center justify-center shrink-0">
+                    <img
+                        src="https://lh3.googleusercontent.com/d/1Bajnc1qMO9glBdLYOd20VLIv4NY_DTHm"
+                        onerror="if(!this.dataset.fb){this.dataset.fb='1';this.src='https://drive.google.com/thumbnail?id=1Bajnc1qMO9glBdLYOd20VLIv4NY_DTHm&sz=w400';}"
+                        alt="Logo YPA Almaarif Singosari"
+                        class="w-full h-full object-contain logo-blend"
+                    >
+                </div>
+                <div>
+                    <h1 class="font-game text-lg sm:text-2xl text-emerald-800 tracking-wide">
+                        ASWAJA EDUGAME
+                    </h1>
+                    <p class="text-xs text-emerald-700 font-semibold">MTs Almaarif 01 Singosari &bull; Ke-NU-an &amp; Sejarah Islam Jawa Timur</p>
+                </div>
+            </div>
+
+            <!-- Score, Database Status & Controls -->
+            <div class="flex items-center space-x-2 sm:space-x-3">
+                <button onclick="openSheetConfig()" title="Pengaturan Database Spreadsheet" class="touch-btn px-3 py-1.5 rounded-full bg-emerald-50 border border-emerald-300 hover:border-amber-500 text-xs font-bold text-emerald-800 flex items-center space-x-1.5 transition shadow-sm">
+                    <span id="db-status-dot" class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse"></span>
+                    <span class="hidden sm:inline">Spreadsheet DB</span>
+                </button>
+
+                <div id="header-score-box" class="bg-amber-50 border-2 border-amber-400 px-3.5 py-1.5 rounded-full flex items-center space-x-2 shadow-sm">
+                    <i class="fa-solid fa-star text-amber-500 text-base"></i>
+                    <span class="text-xs text-emerald-800 uppercase tracking-wider font-extrabold hidden sm:inline">Skor:</span>
+                    <span id="total-score" class="font-game text-lg sm:text-xl text-amber-600">0</span>
+                </div>
+
+                <button id="fullscreen-btn" onclick="toggleFullscreen()" title="Layar Penuh" class="touch-btn w-10 h-10 rounded-full bg-emerald-50 border border-emerald-200 hover:bg-emerald-100 text-emerald-700 flex items-center justify-center transition shadow-sm">
+                    <i class="fa-solid fa-expand"></i>
+                </button>
+
+                <button id="sound-btn" onclick="toggleSound()" class="touch-btn w-10 h-10 rounded-full bg-emerald-50 border border-emerald-200 hover:bg-emerald-100 text-amber-600 flex items-center justify-center transition shadow-sm">
+                    <i class="fa-solid fa-volume-high"></i>
+                </button>
+
+                <button id="btn-home" onclick="showLevelSelect()" class="touch-btn hidden bg-rose-500 hover:bg-rose-600 text-white px-3 py-1.5 rounded-full text-xs sm:text-sm font-bold flex items-center space-x-1.5 transition shadow">
+                    <i class="fa-solid fa-right-from-bracket"></i>
+                    <span>Keluar</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="relative z-10 max-w-6xl w-full mx-auto p-4 flex-grow flex items-center justify-center">
+
+        <!-- ================= LOGIN SCREEN ================= -->
+        <div id="screen-login" class="w-full max-w-md space-y-5 py-7 mx-auto glass-panel p-8 rounded-3xl text-center">
+            <div class="w-28 h-28 mx-auto flex items-center justify-center">
+                <img
+                    src="https://lh3.googleusercontent.com/d/1Bajnc1qMO9glBdLYOd20VLIv4NY_DTHm"
+                    onerror="if(!this.dataset.fb){this.dataset.fb='1';this.src='https://drive.google.com/thumbnail?id=1Bajnc1qMO9glBdLYOd20VLIv4NY_DTHm&sz=w400';}"
+                    alt="Logo YPA Almaarif Singosari"
+                    class="w-full h-full object-contain logo-blend"
+                >
+            </div>
+            <div class="space-y-1">
+                <h2 class="font-game text-3xl text-emerald-800">Aswaja Edugame</h2>
+                <p class="text-emerald-700 text-sm font-bold">MTs Almaarif 01 Singosari</p>
+                <p class="text-slate-600 text-xs">Edugame Ke-NU-an, Aswaja An-Nahdliyah &amp; Sejarah Islam Singosari</p>
+            </div>
+            <div class="space-y-3 pt-2">
+                <input type="text" id="player-name-input" onkeydown="if(event.key==='Enter') loginPlayer()" placeholder="Masukkan Nama Lengkap Anda..." class="w-full px-4 py-3.5 rounded-xl bg-white border-2 border-emerald-200 text-emerald-950 focus:outline-none focus:border-emerald-500 text-center font-bold shadow-inner text-base">
+                <input type="text" id="player-org-input" onkeydown="if(event.key==='Enter') loginPlayer()" placeholder="Lembaga / Sekolah / Umum (Contoh: MTs Almaarif 01)..." class="w-full px-4 py-3 rounded-xl bg-white border-2 border-emerald-200 text-emerald-900 focus:outline-none focus:border-emerald-500 text-center text-sm font-semibold shadow-inner">
+                <button type="button" onclick="loginPlayer()" class="touch-btn w-full py-4 bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 font-game rounded-xl shadow-lg shadow-emerald-600/25 text-white transition text-lg cursor-pointer">
+                    MULAI BERMAIN <i class="fa-solid fa-play ml-1"></i>
+                </button>
+                <p class="text-[11px] text-emerald-700/80"><i class="fa-solid fa-expand mr-1"></i> Otomatis masuk mode Layar Penuh saat memulai.</p>
+            </div>
+        </div>
+
+        <!-- ================= MAIN MENU ================= -->
+        <div id="screen-main-menu" class="w-full space-y-6 py-4 hidden">
+            <div class="text-center space-y-2 glass-panel p-6 rounded-3xl">
+                <div class="inline-block px-4 py-1 rounded-full bg-emerald-100 border border-emerald-300 text-xs font-bold text-emerald-800">
+                    <i class="fa-solid fa-user-check mr-1 text-emerald-600"></i> Peserta: <span id="display-player-badge">-</span>
+                </div>
+                <h2 class="font-game text-3xl sm:text-4xl text-emerald-800">Pilih Arena Aswaja Edugame!</h2>
+                <p class="text-slate-600 text-xs sm:text-sm max-w-2xl mx-auto">
+                    Raih kelipatan <b>150 poin</b> atau jadilah <b>Peringkat 1 Spreadsheet</b> untuk memutar <b>Spinner Hadiah</b> (Kotak Tawasuth, Tawazun, I'tidal)!
+                </p>
+                <div class="flex flex-wrap justify-center gap-3 pt-2">
+                    <button onclick="showHighScores()" class="touch-btn px-5 py-3 bg-emerald-600 hover:bg-emerald-500 rounded-xl text-sm font-bold text-white shadow-md transition flex items-center">
+                        <i class="fa-solid fa-trophy text-amber-300 mr-2"></i> Peringkat Spreadsheet
+                    </button>
+                    <button onclick="resetScores()" class="touch-btn px-5 py-3 bg-amber-500 hover:bg-amber-400 rounded-xl text-sm font-bold text-white shadow-md transition flex items-center">
+                        <i class="fa-solid fa-rotate-left mr-2"></i> Reset Skor Lokal
+                    </button>
+                    <button onclick="quitGame()" class="touch-btn px-5 py-3 bg-rose-500 hover:bg-rose-400 rounded-xl text-sm font-bold text-white shadow-md transition flex items-center">
+                        <i class="fa-solid fa-right-from-bracket mr-2"></i> Ganti Peserta
+                    </button>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+                <!-- Game 1: Santri Adventure -->
+                <div class="glass-panel p-5 rounded-3xl text-center space-y-4 hover:border-emerald-500 hover:-translate-y-1 transition-all duration-300 group flex flex-col justify-between relative overflow-hidden">
+                    <span class="absolute top-3 right-3 bg-emerald-500 text-white text-[10px] font-extrabold px-2.5 py-0.5 rounded-full">RUNNER</span>
+                    <div class="space-y-3">
+                        <div class="w-16 h-16 mx-auto rounded-2xl bg-emerald-100 border border-emerald-300 flex items-center justify-center text-3xl text-emerald-700 group-hover:scale-110 transition">
+                            <i class="fa-solid fa-person-running"></i>
+                        </div>
+                        <h3 class="font-game text-xl text-emerald-800">Santri Adventure</h3>
+                        <p class="text-xs text-slate-600 leading-relaxed">
+                            Berlari meraih <b>Keilmuan Aswaja</b>! Menabrak jawaban salah mengurangi poin &amp; memunculkan penjelasan keilmuan NU.
+                        </p>
+                    </div>
+                    <button onclick="selectGame('santri-adventure')" class="touch-btn w-full py-3 bg-gradient-to-r from-emerald-600 to-green-600 hover:from-emerald-500 hover:to-green-500 font-game rounded-2xl shadow text-white text-sm transition">
+                        MAIN <i class="fa-solid fa-play ml-1"></i>
+                    </button>
+                </div>
+
+                <!-- Game 2: Penjaga Cahaya Aswaja -->
+                <div class="glass-panel p-5 rounded-3xl text-center space-y-4 hover:border-amber-500 hover:-translate-y-1 transition-all duration-300 group flex flex-col justify-between relative overflow-hidden">
+                    <span class="absolute top-3 right-3 bg-amber-500 text-white text-[10px] font-extrabold px-2.5 py-0.5 rounded-full">AKSI</span>
+                    <div class="space-y-3">
+                        <div class="w-16 h-16 mx-auto rounded-2xl bg-amber-100 border border-amber-300 flex items-center justify-center text-3xl text-amber-600 group-hover:scale-110 transition">
+                            <i class="fa-solid fa-shield-halved"></i>
+                        </div>
+                        <h3 class="font-game text-xl text-amber-700">Penjaga Cahaya Aswaja</h3>
+                        <p class="text-xs text-slate-600 leading-relaxed">
+                            Tangkap 3 Orb Aswaja dengan perisai, lalu jawab <b>kuis Pilihan Ganda / Benar-Salah</b> acak untuk lanjut ke tahap berikutnya!
+                        </p>
+                    </div>
+                    <button onclick="selectGame('penjaga-cahaya')" class="touch-btn w-full py-3 bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 font-game rounded-2xl shadow text-white text-sm transition">
+                        MAIN AKSI <i class="fa-solid fa-play ml-1"></i>
+                    </button>
+                </div>
+
+                <!-- Game 3: Ekspedisi Labirin Ilmu Nusantara -->
+                <div class="glass-panel p-5 rounded-3xl text-center space-y-4 hover:border-teal-500 hover:-translate-y-1 transition-all duration-300 group flex flex-col justify-between relative overflow-hidden">
+                    <span class="absolute top-3 right-3 bg-teal-500 text-white text-[10px] font-extrabold px-2.5 py-0.5 rounded-full">LABIRIN</span>
+                    <div class="space-y-3">
+                        <div class="w-16 h-16 mx-auto rounded-2xl bg-teal-100 border border-teal-300 flex items-center justify-center text-3xl text-teal-700 group-hover:scale-110 transition">
+                            <i class="fa-solid fa-compass"></i>
+                        </div>
+                        <h3 class="font-game text-xl text-teal-800">Labirin Ilmu Nusantara</h3>
+                        <p class="text-xs text-slate-600 leading-relaxed">
+                            Santri terus berjalan otomatis! Arahkan dengan sigap ke kitab yang benar agar semua rintangan lain bersih menuju Gerbang Masjid.
+                        </p>
+                    </div>
+                    <button onclick="selectGame('labirin-ilmu')" class="touch-btn w-full py-3 bg-gradient-to-r from-teal-600 to-emerald-600 hover:from-teal-500 hover:to-emerald-500 font-game rounded-2xl shadow text-white text-sm transition">
+                        JELAJAH <i class="fa-solid fa-play ml-1"></i>
+                    </button>
+                </div>
+
+                <!-- Game 4: Safari Ilmu Singosari -->
+                <div class="glass-panel p-5 rounded-3xl text-center space-y-4 hover:border-lime-500 hover:-translate-y-1 transition-all duration-300 group flex flex-col justify-between relative overflow-hidden">
+                    <span class="absolute top-3 right-3 bg-lime-600 text-white text-[10px] font-extrabold px-2.5 py-0.5 rounded-full">MERGE</span>
+                    <div class="space-y-3">
+                        <div class="w-16 h-16 mx-auto rounded-2xl bg-lime-100 border border-lime-300 flex items-center justify-center text-3xl text-lime-700 group-hover:scale-110 transition">
+                            <i class="fa-solid fa-book-quran"></i>
+                        </div>
+                        <h3 class="font-game text-xl text-lime-800">Safari Ilmu Singosari</h3>
+                        <p class="text-xs text-slate-600 leading-relaxed">
+                            Klik <b>Kitab</b> untuk membuka lembarannya &amp; raih poin! Setiap 10 klik atau <b>Merge</b> muncul ringkasan isi kitab karya <b>KH. Hasyim Asy'ari</b>.
+                        </p>
+                    </div>
+                    <button onclick="selectGame('safari-ilmu')" class="touch-btn w-full py-3 bg-gradient-to-r from-lime-600 to-emerald-600 hover:from-lime-500 hover:to-emerald-500 font-game rounded-2xl shadow text-white text-sm transition">
+                        MAIN CLICKER <i class="fa-solid fa-bolt ml-1"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ================= LEVEL SELECT SCREEN ================= -->
+        <div id="screen-level-select" class="w-full max-w-2xl hidden space-y-6 glass-panel p-7 rounded-3xl">
+            <div class="text-center space-y-2">
+                <button onclick="showMainMenu()" class="touch-btn text-xs sm:text-sm text-emerald-700 hover:text-amber-600 mb-1 inline-flex items-center space-x-1 font-bold">
+                    <i class="fa-solid fa-arrow-left"></i> <span>Kembali ke Menu Utama</span>
+                </button>
+                <h2 id="level-title" class="font-game text-3xl text-emerald-800">Pilih Tingkat Kesulitan</h2>
+                <p class="text-xs text-slate-600">Selesaikan level <b>Mudah</b> terlebih dahulu untuk membuka level <b>Sedang</b> &amp; <b>Sulit</b>!</p>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <button id="btn-level-mudah" onclick="startLevel('mudah')" class="touch-btn bg-emerald-50 hover:bg-emerald-100 p-6 rounded-2xl border-2 border-emerald-300 hover:border-emerald-500 text-center space-y-2 transition group shadow-sm">
+                    <div class="text-3xl text-emerald-600 group-hover:scale-110 transition"><i class="fa-solid fa-book-open"></i></div>
+                    <div class="font-game text-xl text-emerald-800">MUDAH</div>
+                    <div class="text-xs text-emerald-700 font-semibold">Timer: 90 Detik</div>
+                    <div id="status-level-mudah" class="text-[11px] font-bold text-emerald-600"><i class="fa-solid fa-lock-open mr-1"></i> Terbuka</div>
+                </button>
+
+                <button id="btn-level-sedang" onclick="attemptStartLevel('sedang')" class="touch-btn bg-amber-50 hover:bg-amber-100 p-6 rounded-2xl border-2 border-amber-300 text-center space-y-2 transition group shadow-sm">
+                    <div class="text-3xl text-amber-500 group-hover:scale-110 transition"><i id="icon-level-sedang" class="fa-solid fa-lock"></i></div>
+                    <div class="font-game text-xl text-amber-700">SEDANG</div>
+                    <div class="text-xs text-amber-700 font-semibold">Timer: 75 Detik</div>
+                    <div id="status-level-sedang" class="text-[11px] font-bold text-rose-600"><i class="fa-solid fa-lock mr-1"></i> Selesaikan Mudah</div>
+                </button>
+
+                <button id="btn-level-sulit" onclick="attemptStartLevel('sulit')" class="touch-btn bg-rose-50 hover:bg-rose-100 p-6 rounded-2xl border-2 border-rose-300 text-center space-y-2 transition group shadow-sm">
+                    <div class="text-3xl text-rose-500 group-hover:scale-110 transition"><i id="icon-level-sulit" class="fa-solid fa-lock"></i></div>
+                    <div class="font-game text-xl text-rose-700">SULIT</div>
+                    <div class="text-xs text-rose-700 font-semibold">Timer: 60 Detik</div>
+                    <div id="status-level-sulit" class="text-[11px] font-bold text-rose-600"><i class="fa-solid fa-lock mr-1"></i> Selesaikan Sedang</div>
+                </button>
+            </div>
+        </div>
+
+        <!-- ================= GAME CONTAINER SCREEN ================= -->
+        <div id="screen-gameplay" class="w-full hidden space-y-4">
+
+            <!-- Game Top Info Bar dengan Timer -->
+            <div class="glass-panel p-3.5 sm:p-4 rounded-2xl flex flex-wrap items-center justify-between gap-3">
+                <div class="flex items-center space-x-3">
+                    <button onclick="showLevelSelect()" class="touch-btn w-10 h-10 rounded-xl bg-emerald-100 hover:bg-emerald-200 flex items-center justify-center text-emerald-800 transition">
+                        <i class="fa-solid fa-arrow-left"></i>
+                    </button>
+                    <div>
+                        <span id="game-name-display" class="font-game text-base sm:text-lg text-emerald-800">Nama Game</span>
+                        <span id="game-level-badge" class="ml-2 text-xs px-2.5 py-0.5 rounded-full font-bold bg-emerald-100 text-emerald-800 border border-emerald-300">Mudah</span>
+                    </div>
+                </div>
+
+                <!-- Countdown Timer -->
+                <div class="flex items-center space-x-2 px-4 py-1.5 rounded-full bg-rose-50 border-2 border-rose-300 shadow-sm">
+                    <i class="fa-solid fa-stopwatch text-rose-500"></i>
+                    <span class="text-xs font-bold text-rose-700 hidden sm:inline">Waktu:</span>
+                    <span id="game-timer-display" class="font-game text-lg text-rose-600">90s</span>
+                </div>
+
+                <div class="flex items-center space-x-3">
+                    <div class="text-right">
+                        <span id="progress-label" class="text-[11px] text-emerald-700 block font-bold">Progres</span>
+                        <span id="question-progress" class="font-game text-amber-600 text-base sm:text-lg">1 / 8</span>
+                    </div>
+                    <button onclick="resetCurrentQuestion()" class="touch-btn px-3 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-300 text-xs text-emerald-800 font-bold flex items-center space-x-1.5 transition">
+                        <i class="fa-solid fa-rotate-right"></i>
+                        <span class="hidden sm:inline">Reset</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- GAME 1: SANTRI ADVENTURE -->
+            <div id="game-santri-adventure" class="glass-panel p-5 rounded-3xl space-y-4 hidden">
+                <div class="flex flex-wrap items-center justify-between gap-2 bg-emerald-50 p-3.5 rounded-2xl border border-emerald-200">
+                    <div>
+                        <span class="text-[11px] uppercase tracking-wider font-extrabold text-emerald-700 block">
+                            <i class="fa-solid fa-person-running mr-1"></i> Santri Adventure:
+                        </span>
+                        <p class="text-sm font-bold text-emerald-950">Geser Santri melewati gerbang <b>Keilmuan Aswaja</b> (hijau) &amp; hindari paham keliru (merah)!</p>
+                    </div>
+                    <div class="flex items-center space-x-3 text-xs font-bold">
+                        <span class="px-3 py-1.5 rounded-xl bg-white border border-amber-300 text-amber-700">
+                            Jarak: <span id="sa-distance">0%</span>
+                        </span>
+                        <span class="px-3 py-1.5 rounded-xl bg-white border border-emerald-300 text-emerald-800">
+                            Ilmu: <span id="sa-ilmu-count" class="text-emerald-600 font-game">0</span>
+                        </span>
+                    </div>
+                </div>
+
+                <div class="relative w-full flex justify-center">
+                    <canvas id="santri-canvas" width="760" height="390" class="w-full max-w-4xl rounded-2xl bg-emerald-950 border-2 border-emerald-600 cursor-ew-resize shadow-lg"></canvas>
+                </div>
+
+                <!-- Navigasi Touchscreen Besar & Keyboard -->
+                <div class="flex items-center justify-center gap-4 sm:gap-6 pt-1">
+                    <button onpointerdown="saMoveLane(-1)" class="touch-btn px-8 sm:px-10 py-3.5 rounded-2xl bg-emerald-600 hover:bg-emerald-500 font-game text-white text-base sm:text-lg shadow-lg flex items-center gap-2">
+                        <i class="fa-solid fa-arrow-left"></i> KIRI
+                    </button>
+                    <span class="text-xs text-slate-600 hidden md:inline font-semibold">Keyboard (Panah / A-D) &bull; Sentuh / Geser Layar</span>
+                    <button onpointerdown="saMoveLane(1)" class="touch-btn px-8 sm:px-10 py-3.5 rounded-2xl bg-emerald-600 hover:bg-emerald-500 font-game text-white text-base sm:text-lg shadow-lg flex items-center gap-2">
+                        KANAN <i class="fa-solid fa-arrow-right"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- GAME 2: PENJAGA CAHAYA ASWAJA -->
+            <div id="game-penjaga-cahaya" class="glass-panel p-5 rounded-3xl space-y-4 hidden">
+                <div class="flex flex-wrap items-center justify-between gap-2 bg-amber-50 p-3.5 rounded-2xl border border-amber-200">
+                    <div class="space-y-0.5">
+                        <span class="text-[11px] uppercase tracking-wider font-extrabold text-amber-700 block">
+                            <i class="fa-solid fa-bullseye mr-1"></i> Misi Penjaga Cahaya:
+                        </span>
+                        <p id="pc-mission-prompt" class="text-sm sm:text-base font-bold text-amber-950">Tangkap 3 Orb Aswaja untuk membuka kuis!</p>
+                    </div>
+                    <div class="flex items-center space-x-3 text-xs font-bold">
+                        <span class="px-3 py-1.5 rounded-xl bg-white border border-amber-300 text-amber-800">
+                            Target: <span id="pc-caught-count" class="text-amber-600 font-game">0 / 3</span>
+                        </span>
+                    </div>
+                </div>
+
+                <div class="relative w-full flex justify-center">
+                    <canvas id="penjaga-canvas" width="760" height="370" class="w-full max-w-4xl rounded-2xl bg-emerald-950 border-2 border-amber-500 cursor-ew-resize shadow-lg"></canvas>
+                </div>
+
+                <!-- Navigasi Touchscreen Besar & Keyboard -->
+                <div class="flex items-center justify-center gap-4 sm:gap-6 pt-1">
+                    <button onpointerdown="pcTouchMoveStart(-1)" onpointerup="pcTouchMoveStop()" onpointerleave="pcTouchMoveStop()" onpointercancel="pcTouchMoveStop()" class="touch-btn px-8 sm:px-10 py-3.5 rounded-2xl bg-amber-500 hover:bg-amber-400 font-game text-white text-base sm:text-lg shadow-lg flex items-center gap-2">
+                        <i class="fa-solid fa-arrow-left"></i> GESER KIRI
+                    </button>
+                    <span class="text-xs text-slate-600 hidden md:inline font-semibold">Geser Sentuh / Mouse / Panah (A-D)</span>
+                    <button onpointerdown="pcTouchMoveStart(1)" onpointerup="pcTouchMoveStop()" onpointerleave="pcTouchMoveStop()" onpointercancel="pcTouchMoveStop()" class="touch-btn px-8 sm:px-10 py-3.5 rounded-2xl bg-amber-500 hover:bg-amber-400 font-game text-white text-base sm:text-lg shadow-lg flex items-center gap-2">
+                        GESER KANAN <i class="fa-solid fa-arrow-right"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- GAME 3: EKSPEDISI LABIRIN ILMU NUSANTARA -->
+            <div id="game-labirin-ilmu" class="glass-panel p-5 rounded-3xl space-y-4 hidden">
+                <div id="maze-top-banner" class="p-3.5 rounded-2xl border-2 border-teal-400 bg-teal-50 transition-all duration-300 flex flex-wrap items-center justify-between gap-2">
+                    <div class="space-y-0.5">
+                        <span id="maze-banner-tag" class="text-[11px] uppercase tracking-wider font-extrabold text-teal-700 block">
+                            <i class="fa-solid fa-scroll mr-1"></i> Petunjuk Kitab yang Dicari:
+                        </span>
+                        <p id="maze-question-prompt" class="text-sm sm:text-base font-bold text-teal-950">Temukan kitab yang benar, lalu menuju Gerbang Masjid!</p>
+                    </div>
+                    <div class="flex items-center space-x-2 text-xs font-bold">
+                        <span id="maze-key-status" class="px-3 py-1.5 rounded-xl bg-amber-100 border border-amber-400 text-amber-800">
+                            <i class="fa-solid fa-lock mr-1"></i> Gerbang Terkunci
+                        </span>
+                    </div>
+                </div>
+
+                <div class="relative w-full flex justify-center">
+                    <canvas id="labirin-canvas" width="760" height="380" class="w-full max-w-4xl rounded-2xl bg-emerald-950 border-2 border-teal-600 cursor-pointer shadow-lg"></canvas>
+                </div>
+
+                <!-- D-Pad Touchscreen Besar Ramah Monitor & HP -->
+                <div class="flex flex-col sm:flex-row items-center justify-between gap-3 pt-1">
+                    <p class="text-xs text-slate-600 font-semibold text-center sm:text-left">
+                        <i class="fa-solid fa-bolt text-amber-500 mr-1"></i> Santri berjalan otomatis! Gunakan <b>Panah/WASD</b>, <b>Geser (Swipe)</b> di layar, atau tombol D-Pad:
+                    </p>
+                    <div class="flex items-center space-x-2">
+                        <button onpointerdown="setMazeDir(-1, 0)" class="touch-btn touch-dpad-btn w-12 h-12 rounded-xl bg-teal-600 hover:bg-teal-500 text-white shadow-md text-lg flex items-center justify-center"><i class="fa-solid fa-arrow-left"></i></button>
+                        <button onpointerdown="setMazeDir(0, -1)" class="touch-btn touch-dpad-btn w-12 h-12 rounded-xl bg-teal-600 hover:bg-teal-500 text-white shadow-md text-lg flex items-center justify-center"><i class="fa-solid fa-arrow-up"></i></button>
+                        <button onpointerdown="setMazeDir(0, 1)" class="touch-btn touch-dpad-btn w-12 h-12 rounded-xl bg-teal-600 hover:bg-teal-500 text-white shadow-md text-lg flex items-center justify-center"><i class="fa-solid fa-arrow-down"></i></button>
+                        <button onpointerdown="setMazeDir(1, 0)" class="touch-btn touch-dpad-btn w-12 h-12 rounded-xl bg-teal-600 hover:bg-teal-500 text-white shadow-md text-lg flex items-center justify-center"><i class="fa-solid fa-arrow-right"></i></button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- GAME 4: SAFARI ILMU SINGOSARI -->
+            <div id="game-safari-ilmu" class="glass-panel p-5 rounded-3xl space-y-5 hidden">
+                <div class="flex flex-wrap items-center justify-between gap-3 bg-lime-50 p-3.5 rounded-2xl border border-lime-300">
+                    <div>
+                        <h3 class="font-game text-lg sm:text-xl text-lime-800">Safari Ilmu Singosari &bull; Kitab Merge Clicker</h3>
+                        <p class="text-xs text-lime-900">Klik kitab untuk membuka lembarannya &amp; kumpulkan poin ilmu. Setiap <b>10 klik</b> atau <b>Merge</b> menampilkan ringkasan isi kitab!</p>
+                    </div>
+                    <div class="flex items-center space-x-3 text-xs font-bold">
+                        <span class="px-3 py-1.5 rounded-xl bg-white border border-amber-300 text-amber-700">
+                            Poin Ilmu: <span id="clicker-points" class="font-game text-base">0</span>
+                        </span>
+                        <span class="px-3 py-1.5 rounded-xl bg-white border border-lime-400 text-lime-700">
+                            +<span id="clicker-power">2</span> / klik
+                        </span>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-12 gap-5 items-stretch">
+                    <div class="md:col-span-5 bg-emerald-50 border-2 border-emerald-200 rounded-3xl p-6 flex flex-col items-center justify-center relative overflow-hidden min-h-[280px]">
+                        <p class="text-xs text-emerald-800 font-bold mb-3">Klik / Sentuh Kitab untuk Membuka Lembaran</p>
+                        <button id="main-kitab-btn" onclick="clickKitab(event)" class="touch-btn relative w-48 h-48 flex items-center justify-center cursor-pointer active:scale-95 transition focus:outline-none">
+                            <svg id="kitab-svg" viewBox="0 0 120 120" class="w-full h-full drop-shadow-[0_10px_18px_rgba(6,78,59,0.28)]">
+                                <rect x="12" y="20" width="96" height="80" rx="8" fill="#065f46" stroke="#f59e0b" stroke-width="4"/>
+                                <path d="M18 28 Q39 22 60 32 L60 92 Q39 84 18 90 Z" fill="#fef3c7" stroke="#d97706" stroke-width="2"/>
+                                <path d="M60 32 Q81 22 102 28 L102 90 Q81 84 60 92 Z" fill="#fde68a" stroke="#d97706" stroke-width="2"/>
+                                <line x1="60" y1="30" x2="60" y2="94" stroke="#92400e" stroke-width="3"/>
+                                <line x1="25" y1="42" x2="52" y2="45" stroke="#92400e" stroke-width="2"/>
+                                <line x1="25" y1="53" x2="52" y2="56" stroke="#92400e" stroke-width="2"/>
+                                <line x1="25" y1="64" x2="52" y2="67" stroke="#92400e" stroke-width="2"/>
+                                <line x1="68" y1="45" x2="95" y2="42" stroke="#92400e" stroke-width="2"/>
+                                <line x1="68" y1="56" x2="95" y2="53" stroke="#92400e" stroke-width="2"/>
+                                <line x1="68" y1="67" x2="95" y2="64" stroke="#92400e" stroke-width="2"/>
+                            </svg>
+                        </button>
+                        <div class="mt-3 text-center">
+                            <span id="current-kitab-title" class="font-game text-emerald-800 text-base block">Risalah Ahlussunnah wal Jama'ah</span>
+                            <span class="text-[11px] text-emerald-700 font-semibold">Setiap 10 klik = +10 Skor Global &amp; Bait Ringkasan Kitab!</span>
+                        </div>
+                        <button onclick="finishSafariLevel()" class="touch-btn mt-4 px-5 py-2.5 bg-amber-500 hover:bg-amber-400 text-white font-game text-xs rounded-xl shadow transition">
+                            <i class="fa-solid fa-flag-checkered mr-1"></i> Selesaikan Level Ini
+                        </button>
+                    </div>
+
+                    <div class="md:col-span-7 bg-white/80 border border-emerald-200 rounded-3xl p-4 flex flex-col justify-between space-y-3">
+                        <div class="flex items-center justify-between">
+                            <h4 class="font-game text-emerald-800 text-base"><i class="fa-solid fa-layer-group mr-1 text-emerald-600"></i> Koleksi &amp; Merge Kitab NU</h4>
+                            <span class="text-[11px] text-amber-700 font-bold">Gabungkan 2 kitab sama!</span>
+                        </div>
+                        <div id="kitab-merge-list" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 max-h-64 overflow-y-auto pr-1"></div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- ================= MODAL RINGKASAN BAIT KITAB (SAFARI ILMU, AUTO-HIDE 10 DETIK) ================= -->
+        <div id="modal-kitab-summary" class="fixed inset-0 bg-emerald-950/75 backdrop-blur-sm z-[76] hidden flex items-center justify-center p-4">
+            <div class="glass-panel max-w-md w-full p-7 rounded-3xl text-center space-y-4 border-2 border-amber-400 shadow-2xl">
+                <div class="w-16 h-16 mx-auto rounded-full bg-emerald-100 border-2 border-emerald-400 flex items-center justify-center text-3xl text-emerald-700">
+                    <i class="fa-solid fa-book-open"></i>
+                </div>
+                <span id="kitab-summary-badge" class="inline-block px-3 py-1 rounded-full bg-amber-100 text-amber-800 text-xs font-extrabold border border-amber-300">
+                    Ringkasan Isi Kitab (10 Klik)
+                </span>
+                <h3 id="kitab-summary-title" class="font-game text-xl text-emerald-800">Risalah Ahlussunnah wal Jama'ah</h3>
+                <p id="kitab-summary-verse" class="text-sm sm:text-base text-emerald-950 italic leading-relaxed bg-emerald-50 p-4 rounded-2xl border border-emerald-200"></p>
+                <div class="space-y-2 pt-1">
+                    <div class="text-xs font-bold text-slate-600">
+                        Pop-up akan tertutup otomatis dalam <span id="kitab-summary-countdown" class="font-game text-amber-600 text-sm">10</span> detik...
+                    </div>
+                    <button onclick="closeKitabSummaryModal()" class="touch-btn w-full py-2.5 bg-emerald-600 hover:bg-emerald-500 font-game text-white rounded-xl shadow transition text-sm">
+                        TUTUP &amp; LANJUTKAN
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ================= MODAL WAKTU HABIS (QR CODE WEBSITE MTs ALMAARIF 01) ================= -->
+        <div id="modal-timeout" class="fixed inset-0 bg-emerald-950/75 backdrop-blur-sm z-[75] hidden flex items-center justify-center p-4">
+            <div class="glass-panel max-w-md w-full p-7 rounded-3xl text-center space-y-4 border-2 border-rose-400 shadow-2xl">
+                <div class="w-16 h-16 mx-auto rounded-full bg-rose-100 border-2 border-rose-400 flex items-center justify-center text-3xl text-rose-500">
+                    <i class="fa-solid fa-hourglass-end"></i>
+                </div>
+                <div class="space-y-1">
+                    <h3 class="font-game text-2xl text-rose-600">WAKTU HABIS!</h3>
+                    <p class="text-sm text-slate-700">Skor kamu saat ini <b id="timeout-score" class="text-amber-600">0</b> (belum mencapai 150 poin). Tetap semangat belajar!</p>
+                </div>
+
+                <!-- QR Code Website Resmi (Tanpa diarahkan ke tab lain) -->
+                <div class="bg-white p-4 rounded-2xl border-2 border-emerald-200 shadow-inner space-y-2">
+                    <p class="text-xs font-extrabold text-emerald-800 uppercase tracking-wide">
+                        <i class="fa-solid fa-qrcode mr-1 text-emerald-600"></i> Pelajari NU Lebih Lanjut
+                    </p>
+                    <img
+                        src="https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=https://www.mtsalmaarif01-sgs.sch.id/"
+                        alt="QR Code Website MTs Almaarif 01 Singosari"
+                        class="w-40 h-40 mx-auto rounded-xl border border-slate-200"
+                    >
+                    <p class="text-xs font-bold text-emerald-700">Scan QR Code Website:</p>
+                    <p class="text-[11px] font-semibold text-slate-600 select-all">https://www.mtsalmaarif01-sgs.sch.id/</p>
+                </div>
+
+                <div class="pt-1">
+                    <button onclick="retryFromTimeout()" class="touch-btn w-full py-3.5 bg-emerald-600 hover:bg-emerald-500 font-game text-white rounded-xl shadow transition text-base">
+                        <i class="fa-solid fa-rotate-right mr-1"></i> ULANGI LEVEL
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ================= MODAL PENJELASAN SANTRI ADVENTURE (SAAT SALAH) ================= -->
+        <div id="modal-sa-explain" class="fixed inset-0 bg-emerald-950/65 backdrop-blur-sm z-[72] hidden flex items-center justify-center p-4">
+            <div class="glass-panel max-w-md w-full p-6 rounded-3xl text-center space-y-4 border-2 border-amber-400 shadow-2xl">
+                <div class="w-16 h-16 mx-auto rounded-full bg-rose-100 border-2 border-rose-400 flex items-center justify-center text-3xl text-rose-500">
+                    <i class="fa-solid fa-circle-exclamation"></i>
+                </div>
+                <h3 id="sa-explain-title" class="font-game text-xl text-rose-600">Ups! Kurang Tepat (-5 Poin)</h3>
+                <p id="sa-explain-text" class="text-sm text-slate-700 leading-relaxed bg-emerald-50 p-3.5 rounded-2xl border border-emerald-200"></p>
+                <button onclick="resumeSantriAfterExplain()" class="touch-btn w-full py-3 bg-emerald-600 hover:bg-emerald-500 font-game text-white rounded-xl shadow transition">
+                    LANJUT LARI <i class="fa-solid fa-play ml-1"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- ================= MODAL KUIS PENJAGA CAHAYA (SETELAH 3 ORB) ================= -->
+        <div id="modal-pc-quiz" class="fixed inset-0 bg-emerald-950/70 backdrop-blur-sm z-[72] hidden flex items-center justify-center p-4">
+            <div class="glass-panel max-w-lg w-full p-6 rounded-3xl text-center space-y-4 border-2 border-amber-400 shadow-2xl">
+                <span class="inline-block px-3 py-1 rounded-full bg-amber-100 text-amber-800 text-xs font-extrabold border border-amber-300">
+                    <i class="fa-solid fa-brain mr-1"></i> Tantangan Aswaja (Wajib Jawab untuk Lanjut)
+                </span>
+                <p id="pc-quiz-question" class="text-base sm:text-lg font-bold text-emerald-950 leading-snug"></p>
+                <div id="pc-quiz-options" class="grid grid-cols-1 gap-2.5 pt-1"></div>
+                <p id="pc-quiz-feedback" class="text-xs font-bold min-h-[20px]"></p>
+            </div>
+        </div>
+
+        <!-- ================= MILESTONE 150 / RANK 1 SPREADSHEET & SPINNER HADIAH MODAL ================= -->
+        <div id="modal-milestone" class="fixed inset-0 bg-emerald-950/75 backdrop-blur-md z-[78] hidden flex items-center justify-center p-4">
+            <div class="glass-panel max-w-md w-full p-6 rounded-3xl text-center space-y-5 border-2 border-amber-400 shadow-2xl">
+                <div id="milestone-choice-view" class="space-y-4">
+                    <div class="w-20 h-20 mx-auto rounded-full bg-amber-100 border-2 border-amber-400 flex items-center justify-center text-4xl text-amber-500">
+                        <i class="fa-solid fa-trophy"></i>
+                    </div>
+                    <h3 id="milestone-title" class="font-game text-2xl sm:text-3xl text-emerald-800">TARGET TERCAPAI!</h3>
+                    <p id="milestone-desc" class="text-sm text-slate-700">
+                        Selamat! Kamu telah meraih kelipatan <b id="milestone-score-label" class="text-amber-600">150</b> poin!
+                    </p>
+                    <div class="space-y-3 pt-2">
+                        <button onclick="openSpinnerWheel()" class="touch-btn w-full py-3.5 bg-gradient-to-r from-amber-500 to-yellow-500 hover:from-amber-400 hover:to-yellow-400 font-game text-slate-950 rounded-xl shadow-lg text-base transition">
+                            <i class="fa-solid fa-dharmachakra mr-1"></i> AMBIL HADIAH &amp; RESET SKOR
+                        </button>
+                        <button id="btn-milestone-continue" onclick="continueFromMilestone()" class="touch-btn w-full py-3 bg-emerald-600 hover:bg-emerald-500 font-game text-white rounded-xl transition shadow">
+                            <i class="fa-solid fa-play mr-1"></i> LANJUTKAN PERMAINAN
+                        </button>
+                    </div>
+                </div>
+
+                <div id="milestone-spinner-view" class="hidden space-y-4">
+                    <h3 class="font-game text-2xl text-emerald-800">Putar Spinner Hadiah!</h3>
+                    <div class="relative w-64 h-64 mx-auto flex items-center justify-center">
+                        <div class="absolute -top-3 left-1/2 -translate-x-1/2 z-20 w-0 h-0 border-l-[12px] border-l-transparent border-r-[12px] border-r-transparent border-t-[22px] border-t-amber-500 drop-shadow"></div>
+                        <canvas id="spinner-canvas" width="260" height="260" class="rounded-full shadow-xl border-4 border-amber-400"></canvas>
+                    </div>
+                    <p id="spinner-result" class="font-game text-lg text-emerald-800 min-h-[28px]">Klik tombol di bawah untuk memutar!</p>
+                    <div class="flex flex-col gap-2">
+                        <button id="btn-spin" onclick="spinWheel()" class="touch-btn w-full py-3 bg-gradient-to-r from-emerald-600 to-green-600 hover:from-emerald-500 hover:to-green-500 font-game text-white rounded-xl shadow-lg transition">
+                            <i class="fa-solid fa-rotate mr-1"></i> PUTAR SPINNER
+                        </button>
+                        <button id="btn-after-spin" onclick="finishAfterSpin()" class="touch-btn hidden w-full py-3 bg-amber-500 hover:bg-amber-400 font-game text-white rounded-xl transition shadow">
+                            AMBIL HADIAH &amp; RESET SKOR (0)
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ================= SPREADSHEET DB CONFIG MODAL ================= -->
+        <div id="modal-sheet-config" class="fixed inset-0 bg-emerald-950/70 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+            <div class="glass-panel max-w-lg w-full p-6 rounded-3xl space-y-4 border-2 border-emerald-400 shadow-2xl relative">
+                <button onclick="closeSheetConfig()" class="touch-btn absolute top-4 right-4 w-9 h-9 rounded-full bg-emerald-100 hover:bg-emerald-200 text-emerald-800 flex items-center justify-center">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+                <div class="flex items-center space-x-3">
+                    <div class="w-12 h-12 rounded-2xl bg-emerald-100 border border-emerald-300 flex items-center justify-center text-2xl text-emerald-700">
+                        <i class="fa-solid fa-table"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-game text-xl text-emerald-800">Koneksi Google Spreadsheet</h3>
+                        <p class="text-xs text-slate-600">Simpan Log Pengerjaan &amp; Sinkron Peringkat Otomatis</p>
+                    </div>
+                </div>
+                <input type="url" id="sheet-url-input" placeholder="https://script.google.com/macros/s/...../exec" class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-emerald-300 text-xs text-slate-800 focus:outline-none focus:border-emerald-500">
+                <div class="flex justify-end space-x-2 pt-2">
+                    <button onclick="testSheetConnection()" class="touch-btn px-4 py-2 rounded-xl bg-teal-600 hover:bg-teal-500 text-xs font-bold text-white">Tes &amp; Sinkron</button>
+                    <button onclick="saveSheetConfig()" class="touch-btn px-5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-xs font-game text-white">SIMPAN URL</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ================= HIGH SCORE MODAL ================= -->
+        <div id="modal-highscore" class="fixed inset-0 bg-emerald-950/70 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+            <div class="glass-panel max-w-md w-full p-6 sm:p-8 rounded-3xl text-center space-y-5 border-2 border-amber-400 shadow-2xl relative">
+                <button onclick="closeHighScoreModal()" class="touch-btn absolute top-4 right-4 w-9 h-9 rounded-full bg-emerald-100 hover:bg-emerald-200 text-emerald-800 flex items-center justify-center transition">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+                <div class="w-16 h-16 mx-auto rounded-full bg-amber-100 border-2 border-amber-400 flex items-center justify-center text-3xl text-amber-500 shadow">
+                    <i class="fa-solid fa-ranking-star"></i>
+                </div>
+                <div>
+                    <h3 class="font-game text-2xl text-emerald-800">Papan Peringkat Peserta</h3>
+                    <p id="leaderboard-source-label" class="text-xs text-emerald-700 mt-1 font-semibold">Sumber: Live Google Spreadsheet Database</p>
+                </div>
+                <div class="grid grid-cols-12 text-[11px] font-extrabold uppercase tracking-wider text-emerald-800 px-3 pb-1 border-b border-emerald-200 text-left">
+                    <div class="col-span-2">Rank</div>
+                    <div class="col-span-5">Nama Peserta</div>
+                    <div class="col-span-3">Lembaga</div>
+                    <div class="col-span-2 text-right">Skor</div>
+                </div>
+                <div class="bg-emerald-50 p-3 rounded-2xl border border-emerald-200 space-y-2 max-h-64 overflow-y-auto" id="highscore-list"></div>
+                <button onclick="closeHighScoreModal()" class="touch-btn w-full py-2.5 bg-emerald-600 hover:bg-emerald-500 font-game text-white rounded-xl transition shadow">Tutup</button>
+            </div>
+        </div>
+
+        <!-- ================= COMPLETION MODAL ================= -->
+        <div id="modal-completion" class="fixed inset-0 bg-emerald-950/70 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+            <div class="glass-panel max-w-lg w-full p-6 sm:p-8 rounded-3xl text-center space-y-5 border-2 border-amber-400 shadow-2xl animate-pulse-soft relative">
+                <button onclick="closeModal()" class="touch-btn absolute top-4 right-4 w-9 h-9 rounded-full bg-emerald-100 hover:bg-emerald-200 text-emerald-800 flex items-center justify-center transition">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+                <div class="w-20 h-20 mx-auto rounded-full bg-amber-100 border-2 border-amber-400 flex items-center justify-center text-4xl text-amber-500 shadow">
+                    <i class="fa-solid fa-award"></i>
+                </div>
+                <div class="space-y-1">
+                    <h3 class="font-game text-3xl text-emerald-800">MUMTAZ! LUAR BIASA!</h3>
+                    <p id="modal-subtitle" class="text-slate-600 text-sm">Anda telah menyelesaikan seluruh tantangan pada level ini!</p>
+                </div>
+                <div class="bg-emerald-50 p-4 rounded-2xl border border-emerald-200 space-y-1">
+                    <div class="text-xs text-emerald-700 font-bold uppercase tracking-wider">Total Poin Terkumpul</div>
+                    <div id="modal-score" class="font-game text-4xl text-amber-600">80</div>
+                    <div id="modal-sync-status" class="text-[11px] text-emerald-700 pt-1"></div>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+                    <button id="btn-next-level" onclick="nextLevelFromModal()" class="touch-btn w-full py-3 bg-gradient-to-r from-emerald-600 to-green-600 hover:from-emerald-500 hover:to-green-500 font-game text-white rounded-xl shadow transition col-span-1 sm:col-span-2">
+                        LANJUT LEVEL BERIKUTNYA <i class="fa-solid fa-forward ml-1"></i>
+                    </button>
+                    <button onclick="restartCurrentLevel()" class="touch-btn w-full py-2.5 bg-emerald-100 hover:bg-emerald-200 font-game text-emerald-800 rounded-xl transition">
+                        <i class="fa-solid fa-rotate-right mr-1"></i> Ulangi Level
+                    </button>
+                    <button onclick="closeModalToLevelSelect()" class="touch-btn w-full py-2.5 bg-teal-600 hover:bg-teal-500 font-game text-white rounded-xl transition shadow">
+                        <i class="fa-solid fa-list mr-1"></i> Pilih Level Lain
+                    </button>
+                </div>
+                <!-- Area Tombol Game Lain yang Belum Dikerjakan (Muncul saat semua level selesai) -->
+                <div id="other-games-container" class="hidden pt-2 border-t border-emerald-200 space-y-2">
+                    <p class="text-xs font-extrabold text-emerald-800 uppercase tracking-wider">
+                        <i class="fa-solid fa-gamepad mr-1 text-amber-500"></i> Lanjut ke Game yang Belum Dikerjakan:
+                    </p>
+                    <div id="other-games-list" class="grid grid-cols-1 gap-2"></div>
+                </div>
+                <div>
+                    <button onclick="showMainMenu()" class="touch-btn text-xs text-emerald-700 hover:text-amber-600 underline font-semibold">
+                        Kembali ke Menu Utama
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ================= CUSTOM MESSAGE BOX ================= -->
+        <div id="modal-msgbox" class="fixed inset-0 bg-emerald-950/70 backdrop-blur-sm z-[90] hidden flex items-center justify-center p-4">
+            <div class="glass-panel max-w-sm w-full p-6 rounded-3xl text-center space-y-4 border-2 border-amber-400 shadow-2xl">
+                <div class="w-14 h-14 mx-auto rounded-full bg-amber-100 border border-amber-400 flex items-center justify-center text-2xl text-amber-500">
+                    <i class="fa-solid fa-circle-info"></i>
+                </div>
+                <h4 id="msgbox-title" class="font-game text-xl text-emerald-800">Informasi</h4>
+                <p id="msgbox-text" class="text-sm text-slate-700 leading-relaxed"></p>
+                <div id="msgbox-actions" class="flex justify-center gap-3 pt-2"></div>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="relative z-10 py-3 text-center text-xs text-emerald-800 font-semibold">
+        Aswaja Edugame &bull; MTs Almaarif 01 Singosari &bull; Ke-NU-an &amp; Sejarah Islam Singosari - Jawa Timur
+    </footer>
+
+    <!-- JavaScript Game Logic -->
+    <script>
+        /* ==========================================================================
+           0. FULLSCREEN & KONFIGURASI GOOGLE SPREADSHEET
+           ========================================================================== */
+        function requestAutoFullscreen() {
+            const elem = document.documentElement;
+            if (!document.fullscreenElement) {
+                if (elem.requestFullscreen) elem.requestFullscreen().catch(() => {});
+                else if (elem.webkitRequestFullscreen) elem.webkitRequestFullscreen();
+                else if (elem.msRequestFullscreen) elem.msRequestFullscreen();
+            }
+        }
+        function toggleFullscreen() {
+            if (!document.fullscreenElement) requestAutoFullscreen();
+            else if (document.exitFullscreen) document.exitFullscreen().catch(() => {});
+        }
+        window.addEventListener('click', function firstClickFS() {
+            requestAutoFullscreen();
+            window.removeEventListener('click', firstClickFS);
+        }, { once: true });
+
+        const DEFAULT_APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzUY0oKlWzcvuUR-lfEx91qmi6VoxCWMXvMpJ8o0gL9SAQBK4HAfVWrY5rxx5n8Ru5t/exec";
+
+        // Daftar metadata seluruh game untuk navigasi antar game
+        const ALL_GAMES = [
+            { key: 'santri-adventure', name: 'Santri Adventure', icon: 'fa-person-running', colorClass: 'bg-emerald-600 hover:bg-emerald-500' },
+            { key: 'penjaga-cahaya', name: 'Penjaga Cahaya Aswaja', icon: 'fa-shield-halved', colorClass: 'bg-amber-500 hover:bg-amber-400' },
+            { key: 'labirin-ilmu', name: 'Labirin Ilmu Nusantara', icon: 'fa-compass', colorClass: 'bg-teal-600 hover:bg-teal-500' },
+            { key: 'safari-ilmu', name: 'Safari Ilmu Singosari', icon: 'fa-book-quran', colorClass: 'bg-lime-600 hover:bg-lime-500' }
+        ];
+
+        // Utility acak array (Fisher-Yates Shuffle)
+        function shuffleArray(arr) {
+            const copy = [...arr];
+            for (let i = copy.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [copy[i], copy[j]] = [copy[j], copy[i]];
+            }
+            return copy;
+        }
+
+        function showMsgBox(text, title = "Informasi") {
+            const modal = document.getElementById('modal-msgbox');
+            document.getElementById('msgbox-title').innerText = title;
+            document.getElementById('msgbox-text').innerText = text;
+            document.getElementById('msgbox-actions').innerHTML = `<button type="button" onclick="closeMsgBox()" class="touch-btn px-6 py-2.5 bg-emerald-600 hover:bg-emerald-500 font-game text-white rounded-xl shadow transition">OK</button>`;
+            modal.classList.remove('hidden');
+        }
+        function showConfirmBox(text, onConfirm, title = "Konfirmasi") {
+            const modal = document.getElementById('modal-msgbox');
+            document.getElementById('msgbox-title').innerText = title;
+            document.getElementById('msgbox-text').innerText = text;
+            document.getElementById('msgbox-actions').innerHTML = `
+                <button type="button" id="msgbox-cancel-btn" class="touch-btn px-5 py-2.5 bg-emerald-100 hover:bg-emerald-200 font-bold text-emerald-800 rounded-xl transition">Batal</button>
+                <button type="button" id="msgbox-ok-btn" class="touch-btn px-5 py-2.5 bg-rose-500 hover:bg-rose-400 font-game text-white rounded-xl shadow transition">Ya, Lanjutkan</button>
+            `;
+            document.getElementById('msgbox-cancel-btn').onclick = closeMsgBox;
+            document.getElementById('msgbox-ok-btn').onclick = () => { closeMsgBox(); if (typeof onConfirm === 'function') onConfirm(); };
+            modal.classList.remove('hidden');
+        }
+        function closeMsgBox() { document.getElementById('modal-msgbox').classList.add('hidden'); }
+        function safeStorageGet(k, fb) { try { const v = localStorage.getItem(k); return v !== null ? v : fb; } catch (e) { return fb; } }
+        function safeStorageSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+
+        const savedCustomUrl = safeStorageGet('aswaja_sheet_url_custom', '');
+        let sheetWebAppUrl = (savedCustomUrl && savedCustomUrl.startsWith('http')) ? savedCustomUrl : DEFAULT_APPS_SCRIPT_URL;
+
+        // Skor Peringkat #1 dari Google Spreadsheet (bukan skor lokal!)
+        let spreadsheetTopScore = null;
+
+        async function fetchSpreadsheetTopScore() {
+            if (!sheetWebAppUrl || !sheetWebAppUrl.startsWith('http')) return null;
+            try {
+                const res = await fetch(`${sheetWebAppUrl}?action=leaderboard&t=${Date.now()}`);
+                const json = await res.json();
+                if (json && json.status === 'ok' && Array.isArray(json.leaderboard) && json.leaderboard.length > 0) {
+                    const top = Math.max(...json.leaderboard.map(i => Number(i.skor) || 0));
+                    spreadsheetTopScore = top;
+                    return top;
+                }
+            } catch (e) {}
+            return null;
+        }
+
+        function updateDbStatusIndicator() {
+            const dot = document.getElementById('db-status-dot');
+            if (!dot) return;
+            dot.className = (sheetWebAppUrl && sheetWebAppUrl.startsWith('http')) ? 'w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse' : 'w-2.5 h-2.5 rounded-full bg-amber-500';
+        }
+        function openSheetConfig() { playSound('click'); document.getElementById('sheet-url-input').value = sheetWebAppUrl; document.getElementById('modal-sheet-config').classList.remove('hidden'); }
+        function closeSheetConfig() { playSound('click'); document.getElementById('modal-sheet-config').classList.add('hidden'); }
+        function saveSheetConfig() {
+            const url = document.getElementById('sheet-url-input').value.trim();
+            sheetWebAppUrl = (url && url.startsWith('http')) ? url : DEFAULT_APPS_SCRIPT_URL;
+            safeStorageSet('aswaja_sheet_url_custom', (url && url.startsWith('http')) ? url : '');
+            updateDbStatusIndicator(); closeSheetConfig();
+            fetchSpreadsheetTopScore();
+            showMsgBox("Konfigurasi URL Spreadsheet aktif!", "Database Spreadsheet");
+        }
+        async function testSheetConnection() {
+            const url = document.getElementById('sheet-url-input').value.trim();
+            if (!url) { showMsgBox("Masukkan URL Web App terlebih dahulu.", "Perhatian"); return; }
+            try {
+                const res = await fetch(`${url}?action=leaderboard&t=${Date.now()}`);
+                const data = await res.json();
+                if (data && data.status === 'ok') {
+                    await fetchSpreadsheetTopScore();
+                    showMsgBox("Koneksi BERHASIL! Data peringkat spreadsheet disinkronkan.", "Status Koneksi");
+                } else {
+                    showMsgBox("Terhubung, format tidak dikenali.", "Status Koneksi");
+                }
+            } catch (err) { showMsgBox("Gagal terhubung ke URL tersebut.", "Gagal"); }
+        }
+        async function logActivityToSpreadsheet(eventDetail, earnedPoints) {
+            if (!sheetWebAppUrl || !sheetWebAppUrl.startsWith('http') || !currentPlayer) return;
+            try {
+                await fetch(sheetWebAppUrl, {
+                    method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                    body: JSON.stringify({
+                        action: 'log', timestamp: new Date().toLocaleString('id-ID'),
+                        nama: currentPlayer, lembaga: currentOrg || 'Umum', kelas: currentOrg || 'Umum',
+                        game: currentGame || 'Menu Utama', level: currentLevel || '-', soal_ke: currentQuestionIdx + 1,
+                        aktivitas: eventDetail, poin_soal: earnedPoints, total_skor: totalScore
+                    })
+                });
+            } catch (e) {}
+        }
+
+        /* ==========================================================================
+           1. AUDIO SYNTHESIZER
+           ========================================================================== */
+        let audioCtx = null, soundEnabled = true;
+        function initAudio() { try { if (!audioCtx) { const AC = window.AudioContext || window.webkitAudioContext; if (AC) audioCtx = new AC(); } } catch (e) {} }
+        function playSound(type) {
+            if (!soundEnabled) return;
+            try {
+                initAudio(); if (!audioCtx) return;
+                if (audioCtx.state === 'suspended') audioCtx.resume();
+                const now = audioCtx.currentTime;
+                const osc = audioCtx.createOscillator(), gain = audioCtx.createGain();
+                if (type === 'click') {
+                    osc.type = 'sine'; osc.frequency.setValueAtTime(440, now); osc.frequency.exponentialRampToValueAtTime(880, now + 0.05);
+                    gain.gain.setValueAtTime(0.15, now); gain.gain.exponentialRampToValueAtTime(0.01, now + 0.05);
+                    osc.connect(gain); gain.connect(audioCtx.destination); osc.start(now); osc.stop(now + 0.05);
+                } else if (type === 'correct') {
+                    osc.type = 'triangle'; osc.frequency.setValueAtTime(523.25, now); osc.frequency.setValueAtTime(659.25, now + 0.1); osc.frequency.setValueAtTime(783.99, now + 0.2);
+                    gain.gain.setValueAtTime(0.2, now); gain.gain.exponentialRampToValueAtTime(0.01, now + 0.35);
+                    osc.connect(gain); gain.connect(audioCtx.destination); osc.start(now); osc.stop(now + 0.35);
+                } else if (type === 'wrong') {
+                    osc.type = 'sawtooth'; osc.frequency.setValueAtTime(220, now); osc.frequency.setValueAtTime(160, now + 0.18);
+                    gain.gain.setValueAtTime(0.22, now); gain.gain.exponentialRampToValueAtTime(0.01, now + 0.35);
+                    osc.connect(gain); gain.connect(audioCtx.destination); osc.start(now); osc.stop(now + 0.35);
+                } else if (type === 'light') {
+                    osc.type = 'triangle'; osc.frequency.setValueAtTime(440, now); osc.frequency.exponentialRampToValueAtTime(880, now + 0.4);
+                    gain.gain.setValueAtTime(0.25, now); gain.gain.exponentialRampToValueAtTime(0.01, now + 0.5);
+                    osc.connect(gain); gain.connect(audioCtx.destination); osc.start(now); osc.stop(now + 0.5);
+                }
+            } catch (e) {}
+        }
+        function toggleSound() {
+            soundEnabled = !soundEnabled;
+            document.getElementById('sound-btn').innerHTML = soundEnabled ? '<i class="fa-solid fa-volume-high"></i>' : '<i class="fa-solid fa-volume-xmark text-slate-400"></i>';
+            playSound('click');
+        }
+
+        /* ==========================================================================
+           2. GLOBAL STATE, PROGRES LEVEL LOCK, TIMER & PERINGKAT 1 SPREADSHEET
+           ========================================================================== */
+        let currentPlayer = '', currentOrg = '', currentGame = '', currentLevel = 'mudah';
+        let currentQuestionIdx = 0, totalScore = 0, isProcessing = false;
+        let lastMilestoneTriggered = 0;
+        let rank1PrizeClaimed = false;
+        let highScores = [];
+        try { highScores = JSON.parse(safeStorageGet('aswaja_edugame_scores', '[]')) || []; } catch (e) {}
+
+        // Catatan progres level yang sudah diselesaikan per game (untuk penguncian level)
+        let levelProgress = {};
+        try {
+            levelProgress = JSON.parse(safeStorageGet('aswaja_level_progress', '{}')) || {};
+        } catch (e) { levelProgress = {}; }
+
+        function isLevelUnlocked(gameKey, levelKey) {
+            if (levelKey === 'mudah') return true;
+            const prog = levelProgress[gameKey] || {};
+            if (levelKey === 'sedang') return !!prog.mudah;
+            if (levelKey === 'sulit') return !!prog.sedang;
+            return false;
+        }
+        function isAllLevelsCompleted(gameKey) {
+            const prog = levelProgress[gameKey] || {};
+            return !!(prog.mudah && prog.sedang && prog.sulit);
+        }
+        function getUnfinishedGames(excludeGameKey) {
+            return ALL_GAMES.filter(g => g.key !== excludeGameKey && !isAllLevelsCompleted(g.key));
+        }
+        function markLevelCompleted(gameKey, levelKey) {
+            if (!levelProgress[gameKey]) levelProgress[gameKey] = {};
+            levelProgress[gameKey][levelKey] = true;
+            safeStorageSet('aswaja_level_progress', JSON.stringify(levelProgress));
+            updateLevelSelectUI();
+        }
+        function updateLevelSelectUI() {
+            const sedangUnlocked = isLevelUnlocked(currentGame, 'sedang');
+            const sulitUnlocked = isLevelUnlocked(currentGame, 'sulit');
+
+            const btnSedang = document.getElementById('btn-level-sedang');
+            const iconSedang = document.getElementById('icon-level-sedang');
+            const statusSedang = document.getElementById('status-level-sedang');
+
+            if (sedangUnlocked) {
+                btnSedang.classList.remove('opacity-60', 'cursor-not-allowed');
+                btnSedang.classList.add('hover:border-amber-500');
+                iconSedang.className = 'fa-solid fa-star-and-crescent';
+                statusSedang.className = 'text-[11px] font-bold text-amber-700';
+                statusSedang.innerHTML = '<i class="fa-solid fa-lock-open mr-1"></i> Terbuka';
+            } else {
+                btnSedang.classList.add('opacity-60', 'cursor-not-allowed');
+                btnSedang.classList.remove('hover:border-amber-500');
+                iconSedang.className = 'fa-solid fa-lock';
+                statusSedang.className = 'text-[11px] font-bold text-rose-600';
+                statusSedang.innerHTML = '<i class="fa-solid fa-lock mr-1"></i> Selesaikan Mudah';
+            }
+
+            const btnSulit = document.getElementById('btn-level-sulit');
+            const iconSulit = document.getElementById('icon-level-sulit');
+            const statusSulit = document.getElementById('status-level-sulit');
+
+            if (sulitUnlocked) {
+                btnSulit.classList.remove('opacity-60', 'cursor-not-allowed');
+                btnSulit.classList.add('hover:border-rose-500');
+                iconSulit.className = 'fa-solid fa-crown';
+                statusSulit.className = 'text-[11px] font-bold text-rose-700';
+                statusSulit.innerHTML = '<i class="fa-solid fa-lock-open mr-1"></i> Terbuka';
+            } else {
+                btnSulit.classList.add('opacity-60', 'cursor-not-allowed');
+                btnSulit.classList.remove('hover:border-rose-500');
+                iconSulit.className = 'fa-solid fa-lock';
+                statusSulit.className = 'text-[11px] font-bold text-rose-600';
+                statusSulit.innerHTML = '<i class="fa-solid fa-lock mr-1"></i> Selesaikan Sedang';
+            }
+        }
+        function attemptStartLevel(levelKey) {
+            if (!isLevelUnlocked(currentGame, levelKey)) {
+                playSound('wrong');
+                const reqText = levelKey === 'sedang' ? 'Mudah' : 'Sedang';
+                showMsgBox(`Level ${levelKey.toUpperCase()} masih terkunci! Selesaikan level ${reqText} terlebih dahulu untuk membukanya.`, 'Level Terkunci');
+                return;
+            }
+            startLevel(levelKey);
+        }
+
+        // Menampilkan modal penyelesaian level beserta tombol pindah ke game lain jika semua level selesai
+        function showCompletionModal(subtitleText) {
+            document.getElementById('modal-score').innerText = totalScore;
+            document.getElementById('modal-subtitle').innerText = subtitleText;
+            document.getElementById('modal-sync-status').innerHTML = '<i class="fa-solid fa-cloud-arrow-up text-emerald-600 mr-1"></i> Skor terkirim!';
+
+            const btnNext = document.getElementById('btn-next-level');
+            const otherGamesContainer = document.getElementById('other-games-container');
+            const otherGamesList = document.getElementById('other-games-list');
+            otherGamesList.innerHTML = '';
+
+            if (isAllLevelsCompleted(currentGame)) {
+                const unfinished = getUnfinishedGames(currentGame);
+                if (unfinished.length > 0) {
+                    const nextGame = unfinished[0];
+                    btnNext.innerHTML = `PINDAH KE: ${nextGame.name.toUpperCase()} <i class="fa-solid fa-arrow-right ml-1"></i>`;
+                    btnNext.onclick = () => switchToGame(nextGame.key);
+                    otherGamesContainer.classList.remove('hidden');
+                    unfinished.forEach(g => {
+                        const btn = document.createElement('button');
+                        btn.className = `touch-btn w-full py-2.5 px-4 rounded-xl text-white font-game text-xs sm:text-sm shadow transition flex items-center justify-center gap-2 ${g.colorClass}`;
+                        btn.innerHTML = `<i class="fa-solid ${g.icon}"></i> Main ${g.name}`;
+                        btn.onclick = () => switchToGame(g.key);
+                        otherGamesList.appendChild(btn);
+                    });
+                } else {
+                    btnNext.innerHTML = `SEMUA GAME SELESAI! MENU UTAMA <i class="fa-solid fa-house ml-1"></i>`;
+                    btnNext.onclick = () => { closeModal(); showMainMenu(); };
+                    otherGamesContainer.classList.add('hidden');
+                }
+            } else {
+                btnNext.innerHTML = `LANJUT LEVEL BERIKUTNYA <i class="fa-solid fa-forward ml-1"></i>`;
+                btnNext.onclick = nextLevelFromModal;
+                otherGamesContainer.classList.add('hidden');
+            }
+
+            document.getElementById('modal-completion').classList.remove('hidden');
+        }
+
+        function switchToGame(gameKey) {
+            closeModal();
+            selectGame(gameKey);
+        }
+
+        // Timer Global per Level
+        let gameTimerInterval = null;
+        let remainingSeconds = 90;
+        let timerPaused = false;
+
+        function getLevelDuration(lvl) {
+            if (lvl === 'mudah') return 90;
+            if (lvl === 'sedang') return 75;
+            return 60;
+        }
+        function startGameTimer() {
+            stopGameTimer();
+            remainingSeconds = getLevelDuration(currentLevel);
+            timerPaused = false;
+            updateTimerUI();
+            gameTimerInterval = setInterval(() => {
+                if (timerPaused) return;
+                remainingSeconds--;
+                updateTimerUI();
+                if (remainingSeconds <= 0) {
+                    stopGameTimer();
+                    stopAllCanvasLoops();
+                    if (totalScore < 150) {
+                        playSound('wrong');
+                        document.getElementById('timeout-score').innerText = totalScore;
+                        document.getElementById('modal-timeout').classList.remove('hidden');
+                    } else {
+                        showMilestonePopup(totalScore, "WAKTU HABIS — TARGET TERCAPAI!", false);
+                    }
+                }
+            }, 1000);
+        }
+        function stopGameTimer() {
+            if (gameTimerInterval) { clearInterval(gameTimerInterval); gameTimerInterval = null; }
+        }
+        function updateTimerUI() {
+            const el = document.getElementById('game-timer-display');
+            if (el) el.innerText = `${Math.max(0, remainingSeconds)}s`;
+        }
+        function closeTimeoutModal() { document.getElementById('modal-timeout').classList.add('hidden'); }
+        function retryFromTimeout() { closeTimeoutModal(); startLevel(currentLevel); }
+
+        // Animasi terbang poin dari area game menuju scoreboard header
+        function animateFlyingScore(points, originEl) {
+            const scoreBox = document.getElementById('header-score-box');
+            if (!scoreBox) return;
+
+            let startX = window.innerWidth / 2;
+            let startY = window.innerHeight / 2;
+            if (originEl && originEl.getBoundingClientRect) {
+                const r = originEl.getBoundingClientRect();
+                startX = r.left + r.width / 2;
+                startY = r.top + r.height / 2;
+            }
+            const target = scoreBox.getBoundingClientRect();
+            const endX = target.left + target.width / 2;
+            const endY = target.top + target.height / 2;
+
+            const badge = document.createElement('div');
+            badge.className = 'flying-score-badge ' + (points >= 0 ? 'bg-emerald-500 text-white' : 'bg-rose-500 text-white');
+            badge.innerText = points >= 0 ? `+${points}` : `${points}`;
+            badge.style.left = startX + 'px';
+            badge.style.top = startY + 'px';
+            document.body.appendChild(badge);
+
+            requestAnimationFrame(() => {
+                badge.style.transform = `translate(${endX - startX}px, ${endY - startY}px) scale(0.65)`;
+                badge.style.opacity = '0.2';
+            });
+
+            setTimeout(() => {
+                badge.remove();
+                scoreBox.classList.remove('score-bump');
+                void scoreBox.offsetWidth;
+                scoreBox.classList.add('score-bump');
+            }, 850);
+        }
+
+        function loginPlayer() {
+            requestAutoFullscreen();
+            const nameInput = document.getElementById('player-name-input').value.trim();
+            const orgInput = document.getElementById('player-org-input').value.trim();
+            if (!nameInput) { showMsgBox("Silakan masukkan nama lengkap Anda terlebih dahulu!", "Nama Peserta Kosong"); return; }
+            playSound('click');
+            currentPlayer = nameInput; currentOrg = orgInput || 'Umum';
+            totalScore = 0; lastMilestoneTriggered = 0; rank1PrizeClaimed = false;
+            document.getElementById('total-score').innerText = totalScore;
+            document.getElementById('display-player-badge').innerText = `${currentPlayer} — ${currentOrg}`;
+            saveHighScore();
+            fetchSpreadsheetTopScore();
+            logActivityToSpreadsheet('Login Peserta Expo', 0);
+            showMainMenu();
+        }
+
+        function saveHighScore() {
+            if (!currentPlayer) return;
+            const keyName = `${currentPlayer} (${currentOrg})`;
+            const existingIdx = highScores.findIndex(s => s.name === keyName);
+            if (existingIdx > -1) { if (totalScore > highScores[existingIdx].score) highScores[existingIdx].score = totalScore; }
+            else { highScores.push({ name: keyName, rawName: currentPlayer, lembaga: currentOrg || 'Umum', score: totalScore }); }
+            highScores.sort((a, b) => b.score - a.score);
+            highScores = highScores.slice(0, 25);
+            safeStorageSet('aswaja_edugame_scores', JSON.stringify(highScores));
+        }
+
+        function updateScore(points, detail = 'Menjawab Benar', originEl = null) {
+            totalScore = Math.max(0, totalScore + points);
+            document.getElementById('total-score').innerText = totalScore;
+            animateFlyingScore(points, originEl);
+            saveHighScore();
+            logActivityToSpreadsheet(detail, points);
+
+            // Cek Peringkat 1 BERDASARKAN SPREADSHEET (bukan skor lokal!)
+            if (points > 0 && totalScore > 0 && spreadsheetTopScore !== null && totalScore > spreadsheetTopScore && !rank1PrizeClaimed) {
+                rank1PrizeClaimed = true;
+                spreadsheetTopScore = totalScore;
+                setTimeout(() => {
+                    showMilestonePopup(totalScore, "SELAMAT! PERINGKAT 1 SPREADSHEET!", true);
+                }, 500);
+                return;
+            }
+
+            // Cek kelipatan 150
+            const currentMilestone = Math.floor(totalScore / 150) * 150;
+            if (currentMilestone >= 150 && currentMilestone > lastMilestoneTriggered) {
+                lastMilestoneTriggered = currentMilestone;
+                setTimeout(() => showMilestonePopup(currentMilestone, "TARGET TERCAPAI!", false), 450);
+            }
+        }
+
+        // --- LOGIKA MILESTONE & SPINNER HADIAH (3 PILIHAN: TAWASUTH, TAWAZUN, I'TIDAL) ---
+        const wheelOptions = [
+            { label: "KOTAK TAWASUTH", color: "#059669", textColor: "#ffffff" },
+            { label: "KOTAK TAWAZUN", color: "#d97706", textColor: "#ffffff" },
+            { label: "KOTAK I'TIDAL", color: "#0284c7", textColor: "#ffffff" }
+        ];
+        let wheelAngle = 0, isSpinning = false;
+
+        function showMilestonePopup(scoreVal, titleText = "TARGET TERCAPAI!", isRank1 = false) {
+            timerPaused = true;
+            stopAllCanvasLoops();
+            playSound('light');
+            document.getElementById('milestone-title').innerText = titleText;
+            document.getElementById('milestone-desc').innerHTML = isRank1
+                ? `Luar biasa! Kamu berhasil menempati <b>Peringkat 1 Spreadsheet</b> dengan <b class="text-amber-600">${scoreVal}</b> poin! Kamu bisa <b>lanjutkan permainan</b> atau langsung <b>ambil hadiah &amp; reset skor</b>.`
+                : `Selamat! Kamu telah meraih kelipatan <b class="text-amber-600">${scoreVal}</b> poin! Apa pilihanmu?`;
+            document.getElementById('milestone-choice-view').classList.remove('hidden');
+            document.getElementById('milestone-spinner-view').classList.add('hidden');
+            document.getElementById('btn-milestone-continue').classList.remove('hidden');
+            document.getElementById('modal-milestone').classList.remove('hidden');
+        }
+
+        function continueFromMilestone() {
+            playSound('click');
+            document.getElementById('modal-milestone').classList.add('hidden');
+            timerPaused = false;
+            resumeCurrentGameLoop();
+        }
+
+        function resumeCurrentGameLoop() {
+            if (currentGame === 'santri-adventure' && !isProcessing) saAnimId = requestAnimationFrame(updateSantriLoop);
+            if (currentGame === 'penjaga-cahaya' && !isProcessing) penjagaAnimId = requestAnimationFrame(updatePenjagaLoop);
+            if (currentGame === 'labirin-ilmu' && !isProcessing) startMazeAutoWalk();
+        }
+
+        function openSpinnerWheel() {
+            playSound('click');
+            document.getElementById('milestone-choice-view').classList.add('hidden');
+            document.getElementById('milestone-spinner-view').classList.remove('hidden');
+            document.getElementById('spinner-result').innerText = "Klik tombol di bawah untuk memutar!";
+            document.getElementById('btn-spin').classList.remove('hidden');
+            document.getElementById('btn-after-spin').classList.add('hidden');
+            drawSpinnerWheel(wheelAngle);
+        }
+
+        function drawSpinnerWheel(angle) {
+            const canvas = document.getElementById('spinner-canvas');
+            const ctx = canvas.getContext('2d');
+            const cx = canvas.width / 2, cy = canvas.height / 2, r = canvas.width / 2 - 4;
+            const arc = (Math.PI * 2) / wheelOptions.length;
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            wheelOptions.forEach((opt, i) => {
+                const start = angle + i * arc;
+                ctx.beginPath(); ctx.moveTo(cx, cy); ctx.arc(cx, cy, r, start, start + arc); ctx.closePath();
+                ctx.fillStyle = opt.color; ctx.fill();
+                ctx.strokeStyle = '#fef3c7'; ctx.lineWidth = 3; ctx.stroke();
+                ctx.save(); ctx.translate(cx, cy); ctx.rotate(start + arc / 2);
+                ctx.textAlign = 'right'; ctx.fillStyle = opt.textColor; ctx.font = 'bold 13px Fredoka One, sans-serif';
+                ctx.fillText(opt.label, r - 14, 5); ctx.restore();
+            });
+            ctx.beginPath(); ctx.arc(cx, cy, 18, 0, Math.PI * 2); ctx.fillStyle = '#f59e0b'; ctx.fill();
+            ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.stroke();
+        }
+
+        function spinWheel() {
+            if (isSpinning) return;
+            isSpinning = true;
+            document.getElementById('btn-spin').disabled = true;
+            playSound('click');
+            const spinDuration = 4000, startTime = performance.now(), startAngle = wheelAngle;
+            const extraRotations = (Math.PI * 2) * (6 + Math.random() * 4);
+            function animate(now) {
+                const elapsed = now - startTime;
+                const progress = Math.min(elapsed / spinDuration, 1);
+                const ease = 1 - Math.pow(1 - progress, 3);
+                wheelAngle = startAngle + extraRotations * ease;
+                drawSpinnerWheel(wheelAngle);
+                if (progress < 1) requestAnimationFrame(animate);
+                else {
+                    isSpinning = false; document.getElementById('btn-spin').disabled = false;
+                    const normAngle = (wheelAngle % (Math.PI * 2) + Math.PI * 2) % (Math.PI * 2);
+                    const pointerAngle = (Math.PI * 1.5 - normAngle + Math.PI * 2) % (Math.PI * 2);
+                    const idx = Math.floor(pointerAngle / ((Math.PI * 2) / wheelOptions.length));
+                    const winner = wheelOptions[idx];
+                    playSound('light');
+                    if (typeof confetti === 'function') confetti({ particleCount: 100, spread: 70, origin: { y: 0.5 } });
+                    document.getElementById('spinner-result').innerHTML = `SELAMAT! Anda mendapatkan: <span class="text-amber-600 underline">${winner.label}</span>`;
+                    document.getElementById('btn-spin').classList.add('hidden');
+                    document.getElementById('btn-after-spin').classList.remove('hidden');
+                    logActivityToSpreadsheet(`Spin Hadiah: ${winner.label}`, 0);
+                }
+            }
+            requestAnimationFrame(animate);
+        }
+
+        // Setelah ambil hadiah, poin tereset menjadi 0
+        function finishAfterSpin() {
+            document.getElementById('modal-milestone').classList.add('hidden');
+            totalScore = 0;
+            lastMilestoneTriggered = 0;
+            rank1PrizeClaimed = false;
+            document.getElementById('total-score').innerText = '0';
+            stopGameTimer();
+            fetchSpreadsheetTopScore();
+            showMainMenu();
+        }
+
+        // --- NAVIGASI ---
+        async function showHighScores() {
+            playSound('click');
+            const listEl = document.getElementById('highscore-list');
+            const sourceLabel = document.getElementById('leaderboard-source-label');
+            listEl.innerHTML = '<p class="text-emerald-700 text-sm animate-pulse">Mengambil data...</p>';
+            document.getElementById('modal-highscore').classList.remove('hidden');
+            let displayScores = highScores.map(i => ({ nama: i.rawName || i.name, lembaga: i.lembaga || 'Umum', score: Number(i.score) || 0 }));
+            if (sheetWebAppUrl && sheetWebAppUrl.startsWith('http')) {
+                try {
+                    const res = await fetch(`${sheetWebAppUrl}?action=leaderboard&t=${Date.now()}`);
+                    const json = await res.json();
+                    if (json && json.status === 'ok' && Array.isArray(json.leaderboard)) {
+                        displayScores = json.leaderboard.map(i => ({ nama: i.nama || 'Peserta', lembaga: i.lembaga || i.kelas || 'Umum', score: Number(i.skor) || 0 }));
+                        if (displayScores.length > 0) spreadsheetTopScore = Math.max(...displayScores.map(d => d.score));
+                        sourceLabel.innerText = "Sumber: Live Google Spreadsheet Database (Global)";
+                    }
+                } catch (e) { sourceLabel.innerText = "Sumber: Penyimpanan Lokal (Offline Fallback)"; }
+            }
+            listEl.innerHTML = displayScores.length === 0 ? '<p class="text-emerald-700/70 text-sm py-4">Belum ada skor.</p>' : '';
+            displayScores.forEach((entry, idx) => {
+                listEl.innerHTML += `<div class="grid grid-cols-12 items-center p-2.5 rounded-xl border bg-white border-emerald-200 text-emerald-900 text-xs sm:text-sm text-left gap-1 shadow-sm">
+                    <div class="col-span-2 font-extrabold">${idx === 0 ? '<i class="fa-solid fa-crown text-amber-500"></i>' : '#' + (idx + 1)}</div>
+                    <div class="col-span-5 font-bold truncate">${entry.nama}</div>
+                    <div class="col-span-3 text-[11px] truncate text-slate-600">${entry.lembaga}</div>
+                    <div class="col-span-2 text-right font-game text-amber-600">${entry.score}</div></div>`;
+            });
+        }
+        function closeHighScoreModal() { playSound('click'); document.getElementById('modal-highscore').classList.add('hidden'); }
+        function resetScores() {
+            playSound('click');
+            showConfirmBox("Reset data skor lokal di perangkat ini?", () => {
+                safeStorageSet('aswaja_edugame_scores', '[]'); highScores = []; totalScore = 0; lastMilestoneTriggered = 0; rank1PrizeClaimed = false;
+                document.getElementById('total-score').innerText = totalScore;
+                showMsgBox("Skor lokal berhasil direset!", "Berhasil");
+            }, "Reset Skor Lokal");
+        }
+        function quitGame() {
+            playSound('click'); stopAllCanvasLoops(); stopGameTimer();
+            showConfirmBox("Keluar dan ganti identitas peserta?", () => { saveHighScore(); currentPlayer = ''; document.getElementById('player-name-input').value = ''; showMainMenu(); }, "Ganti Peserta");
+        }
+        function showMainMenu() {
+            playSound('click'); stopAllCanvasLoops(); stopGameTimer(); closeModal();
+            document.getElementById('screen-level-select').classList.add('hidden');
+            document.getElementById('screen-gameplay').classList.add('hidden');
+            document.getElementById('btn-home').classList.add('hidden');
+            document.getElementById('screen-login').classList.toggle('hidden', !!currentPlayer);
+            document.getElementById('screen-main-menu').classList.toggle('hidden', !currentPlayer);
+        }
+        function selectGame(gameKey) {
+            playSound('click'); currentGame = gameKey;
+            document.getElementById('screen-main-menu').classList.add('hidden');
+            document.getElementById('screen-level-select').classList.remove('hidden');
+            const names = {
+                'santri-adventure': 'Santri Adventure (Runner)',
+                'penjaga-cahaya': 'Penjaga Cahaya Aswaja',
+                'labirin-ilmu': 'Ekspedisi Labirin Ilmu Nusantara',
+                'safari-ilmu': 'Safari Ilmu Singosari (Kitab Merge)'
+            };
+            document.getElementById('level-title').innerText = names[gameKey];
+            updateLevelSelectUI();
+        }
+        function showLevelSelect() {
+            playSound('click'); stopAllCanvasLoops(); stopGameTimer(); closeModal();
+            document.getElementById('screen-gameplay').classList.add('hidden');
+            document.getElementById('screen-level-select').classList.remove('hidden');
+            document.getElementById('btn-home').classList.add('hidden');
+            updateLevelSelectUI();
+        }
+        function startLevel(levelKey) {
+            playSound('click'); closeModal(); currentLevel = levelKey; currentQuestionIdx = 0;
+
+            // Acak daftar soal setiap kali memulai level agar tiap user mendapat soal acak
+            shuffledPcQuestions = shuffleArray(pcQuizBank);
+            shuffledMazeQuestions = shuffleArray(mazeQuestions);
+
+            document.getElementById('screen-level-select').classList.add('hidden');
+            document.getElementById('screen-gameplay').classList.remove('hidden');
+            document.getElementById('btn-home').classList.remove('hidden');
+            const names = {
+                'santri-adventure': 'Santri Adventure', 'penjaga-cahaya': 'Penjaga Cahaya Aswaja',
+                'labirin-ilmu': 'Labirin Ilmu Nusantara', 'safari-ilmu': 'Safari Ilmu Singosari'
+            };
+            document.getElementById('game-name-display').innerText = names[currentGame];
+            const badge = document.getElementById('game-level-badge');
+            badge.innerText = levelKey.toUpperCase();
+            badge.className = levelKey === 'mudah' ? 'ml-2 text-xs px-2.5 py-0.5 rounded-full font-bold bg-emerald-100 text-emerald-800 border border-emerald-300'
+                : (levelKey === 'sedang' ? 'ml-2 text-xs px-2.5 py-0.5 rounded-full font-bold bg-amber-100 text-amber-800 border border-amber-300'
+                : 'ml-2 text-xs px-2.5 py-0.5 rounded-full font-bold bg-rose-100 text-rose-800 border border-rose-300');
+            startGameTimer();
+            loadQuestion();
+        }
+        function closeModal() { document.getElementById('modal-completion').classList.add('hidden'); }
+        function closeModalToLevelSelect() { closeModal(); showLevelSelect(); }
+        function restartCurrentLevel() { closeModal(); startLevel(currentLevel); }
+        function nextLevelFromModal() {
+            closeModal();
+            if (currentLevel === 'mudah') startLevel('sedang');
+            else if (currentLevel === 'sedang') startLevel('sulit');
+            else showLevelSelect();
+        }
+        function nextQuestion() {
+            currentQuestionIdx++;
+            if (currentQuestionIdx >= 8) {
+                stopAllCanvasLoops(); stopGameTimer(); playSound('light');
+                markLevelCompleted(currentGame, currentLevel);
+                if (typeof confetti === 'function') confetti({ particleCount: 120, spread: 80, origin: { y: 0.6 } });
+                const msg = isAllLevelsCompleted(currentGame)
+                    ? `Selamat! Semua level pada game ini telah selesai! Silakan lanjut ke game lain yang belum dikerjakan.`
+                    : `Level ${currentLevel.toUpperCase()} selesai! Level berikutnya kini telah terbuka.`;
+                showCompletionModal(msg);
+            } else { loadQuestion(); }
+        }
+        function loadQuestion() {
+            isProcessing = false; stopAllCanvasLoops();
+            document.getElementById('game-santri-adventure').classList.add('hidden');
+            document.getElementById('game-penjaga-cahaya').classList.add('hidden');
+            document.getElementById('game-labirin-ilmu').classList.add('hidden');
+            document.getElementById('game-safari-ilmu').classList.add('hidden');
+            document.getElementById('progress-label').innerText = (currentGame === 'safari-ilmu' || currentGame === 'santri-adventure') ? 'Mode Game' : 'Progres Misi';
+            document.getElementById('question-progress').innerText = (currentGame === 'safari-ilmu' || currentGame === 'santri-adventure') ? currentLevel.toUpperCase() : `${currentQuestionIdx + 1} / 8`;
+
+            if (currentGame === 'santri-adventure') { document.getElementById('game-santri-adventure').classList.remove('hidden'); initSantriAdventure(); }
+            else if (currentGame === 'penjaga-cahaya') { document.getElementById('game-penjaga-cahaya').classList.remove('hidden'); initPenjagaCahayaQuestion(); }
+            else if (currentGame === 'labirin-ilmu') { document.getElementById('game-labirin-ilmu').classList.remove('hidden'); initLabirinIlmuQuestion(); }
+            else if (currentGame === 'safari-ilmu') { document.getElementById('game-safari-ilmu').classList.remove('hidden'); initSafariClicker(); }
+        }
+        function resetCurrentQuestion() { if (isProcessing) return; playSound('click'); loadQuestion(); }
+
+        function stopAllCanvasLoops() {
+            if (saAnimId) { cancelAnimationFrame(saAnimId); saAnimId = null; }
+            if (penjagaAnimId) { cancelAnimationFrame(penjagaAnimId); penjagaAnimId = null; }
+            if (mazeAutoInterval) { clearInterval(mazeAutoInterval); mazeAutoInterval = null; }
+            pcTouchDir = 0;
+        }
+
+        /* ==========================================================================
+           3. GAME 1: SANTRI ADVENTURE (RUNNER + TOUCH/SWIPE + PENJELASAN)
+           ========================================================================== */
+        let saAnimId = null, saLane = 1, saGates = [], saProgress = 0, saIlmuCount = 0, saSpawnTimer = 0;
+        const saGoodLabels = ["Tawassuth", "Tawazun", "Tasamuh", "I'tidal", "Ukhuwah", "Shalawat", "Qanun Asasi", "Wali Songo", "Cinta Tanah Air"];
+        const saBadExplanations = {
+            "Tatharruf": "Tatharruf adalah sikap ekstrem (berlebihan). Dalam Aswaja An-Nahdliyah, NU menganut Tawassuth (moderat/tengah-tengah), tidak ekstrem kanan maupun kiri.",
+            "Hoaks": "Menyebarkan hoaks bertentangan dengan nilai As-Shidqu (kejujuran) dalam Mabadi' Khaira Ummah NU. Tabayyun (klarifikasi) selalu wajib dilakukan.",
+            "Ta'ashub": "Ta'ashub (fanatik buta) memicu perpecahan. NU menjunjung Tasamuh (toleransi) dalam menghargai perbedaan pendapat dan keyakinan.",
+            "Perpecahan": "NU dibangun di atas Trilogi Ukhuwah: Ukhuwah Islamiyah, Ukhuwah Wathaniyah, dan Ukhuwah Basyariyah untuk menjaga persatuan.",
+            "Fitnah": "Fitnah merusak silaturahmi. KH. Hasyim Asy'ari dalam kitab At-Tibyan mengingatkan pentingnya menjaga persaudaraan dan menjauhi pemutusan hubungan.",
+            "Ekstremisme": "Ekstremisme bertentangan dengan prinsip Islam rahmatan lil 'alamin dan semangat kebangsaan (Hubbul Wathan Minal Iman)."
+        };
+        const saBadLabels = Object.keys(saBadExplanations);
+
+        function saMoveLane(dir) {
+            if (currentGame !== 'santri-adventure' || isProcessing) return;
+            saLane = Math.max(0, Math.min(2, saLane + dir));
+            playSound('click');
+        }
+        function initSantriAdventure() {
+            saLane = 1; saGates = []; saProgress = 0; saIlmuCount = 0; saSpawnTimer = 0;
+            document.getElementById('sa-distance').innerText = '0%';
+            document.getElementById('sa-ilmu-count').innerText = '0';
+            const canvas = document.getElementById('santri-canvas');
+            const handleSaPoint = (clientX) => {
+                const rect = canvas.getBoundingClientRect();
+                const relX = (clientX - rect.left) / rect.width;
+                if (relX < 0.35) saLane = 0; else if (relX > 0.65) saLane = 2; else saLane = 1;
+            };
+            canvas.onclick = (e) => handleSaPoint(e.clientX);
+            canvas.ontouchstart = (e) => { e.preventDefault(); if (e.touches[0]) handleSaPoint(e.touches[0].clientX); };
+            canvas.ontouchmove = (e) => { e.preventDefault(); if (e.touches[0]) handleSaPoint(e.touches[0].clientX); };
+            saAnimId = requestAnimationFrame(updateSantriLoop);
+        }
+        function resumeSantriAfterExplain() {
+            document.getElementById('modal-sa-explain').classList.add('hidden');
+            timerPaused = false;
+            isProcessing = false;
+            saAnimId = requestAnimationFrame(updateSantriLoop);
+        }
+        function updateSantriLoop() {
+            if (currentGame !== 'santri-adventure' || isProcessing) return;
+            const canvas = document.getElementById('santri-canvas'), ctx = canvas.getContext('2d');
+            const laneCenters = [canvas.width * 0.25, canvas.width * 0.5, canvas.width * 0.75];
+            const speed = currentLevel === 'mudah' ? 2.6 : (currentLevel === 'sedang' ? 3.5 : 4.5);
+
+            saProgress = Math.min(100, saProgress + (speed * 0.032));
+            document.getElementById('sa-distance').innerText = `${Math.floor(saProgress)}%`;
+
+            saSpawnTimer++;
+            if (saSpawnTimer > (currentLevel === 'mudah' ? 92 : 68)) {
+                saSpawnTimer = 0;
+                const goodLane = Math.floor(Math.random() * 3);
+                for (let l = 0; l < 3; l++) {
+                    const isGood = (l === goodLane) || (Math.random() < 0.3);
+                    const label = isGood ? saGoodLabels[Math.floor(Math.random() * saGoodLabels.length)] : saBadLabels[Math.floor(Math.random() * saBadLabels.length)];
+                    saGates.push({ lane: l, y: -30, isGood, label, hit: false });
+                }
+            }
+
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            ctx.fillStyle = '#064e3b'; ctx.fillRect(0, 0, canvas.width, canvas.height);
+            ctx.strokeStyle = 'rgba(250, 204, 21, 0.35)'; ctx.lineWidth = 4;
+            ctx.beginPath(); ctx.moveTo(canvas.width * 0.37, 0); ctx.lineTo(canvas.width * 0.37, canvas.height); ctx.stroke();
+            ctx.beginPath(); ctx.moveTo(canvas.width * 0.63, 0); ctx.lineTo(canvas.width * 0.63, canvas.height); ctx.stroke();
+
+            for (let i = saGates.length - 1; i >= 0; i--) {
+                const g = saGates[i]; g.y += speed;
+                const gx = laneCenters[g.lane];
+                ctx.fillStyle = g.isGood ? 'rgba(16, 185, 129, 0.9)' : 'rgba(225, 29, 72, 0.9)';
+                ctx.beginPath(); ctx.roundRect(gx - 78, g.y - 26, 156, 52, 12); ctx.fill();
+                ctx.strokeStyle = g.isGood ? '#facc15' : '#fda4af'; ctx.lineWidth = 2.5; ctx.stroke();
+                ctx.fillStyle = '#ffffff'; ctx.font = 'bold 14px Plus Jakarta Sans, sans-serif';
+                ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+                ctx.fillText(g.isGood ? `✨ ${g.label}` : `⚠️ ${g.label}`, gx, g.y);
+
+                if (!g.hit && g.lane === saLane && Math.abs(g.y - 325) < 35) {
+                    g.hit = true;
+                    saGates.splice(i, 1);
+                    if (g.isGood) {
+                        playSound('correct'); saIlmuCount++;
+                        document.getElementById('sa-ilmu-count').innerText = saIlmuCount;
+                        updateScore(10, `Santri Adventure: Meraih ${g.label}`, canvas);
+                    } else {
+                        playSound('wrong');
+                        updateScore(-5, `Santri Adventure: Menabrak ${g.label}`, canvas);
+                        isProcessing = true;
+                        timerPaused = true;
+                        document.getElementById('sa-explain-title').innerText = `Menabrak "${g.label}" (-5 Poin)`;
+                        document.getElementById('sa-explain-text').innerText = saBadExplanations[g.label] || "Sikap ini kurang sesuai dengan ajaran Aswaja An-Nahdliyah.";
+                        document.getElementById('modal-sa-explain').classList.remove('hidden');
+                        return;
+                    }
+                    continue;
+                }
+                if (g.y > canvas.height + 40) saGates.splice(i, 1);
+            }
+
+            const px = laneCenters[saLane];
+            ctx.beginPath(); ctx.arc(px, 325, 30, 0, Math.PI * 2);
+            ctx.fillStyle = 'rgba(250, 204, 21, 0.3)'; ctx.fill();
+            ctx.font = '46px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+            ctx.fillText('🏃', px, 320);
+
+            if (saProgress >= 100) {
+                isProcessing = true; stopGameTimer(); playSound('light');
+                markLevelCompleted('santri-adventure', currentLevel);
+                if (typeof confetti === 'function') confetti({ particleCount: 100, spread: 70 });
+                const msg = isAllLevelsCompleted('santri-adventure')
+                    ? `Alhamdulillah! Semua level Santri Adventure selesai (${saIlmuCount} keilmuan diraih)! Silakan pindah ke game lain yang belum dikerjakan.`
+                    : `Alhamdulillah! Santri selesai berlari dan meraih ${saIlmuCount} keilmuan Aswaja!`;
+                showCompletionModal(msg);
+                return;
+            }
+            saAnimId = requestAnimationFrame(updateSantriLoop);
+        }
+
+        /* ==========================================================================
+           4. GAME 2: PENJAGA CAHAYA ASWAJA (SOAL ACAK + OPSI ACAK + TOUCH CONTROLS)
+           ========================================================================== */
+        const penjagaMissionsData = {
+            mudah: [{ prompt: "Tangkap 3 Prinsip Sikap Aswaja!", good: ["Tawassuth", "Tawazun", "Tasamuh", "I'tidal"], bad: ["Tatharruf", "Ta'ashub"] }],
+            sedang: [{ prompt: "Tangkap 3 Imam Rujukan Akidah & Tasawuf NU!", good: ["Al-Asy'ari", "Al-Maturidi", "Al-Ghazali"], bad: ["Mu'tazilah", "Takabbur"] }],
+            sulit: [{ prompt: "Tangkap 3 Kitab Karya KH. Hasyim Asy'ari!", good: ["Qanun Asasi", "Adabul 'Alim", "Risalah Aswaja"], bad: ["Hoaks", "Fitnah"] }]
+        };
+        const pcQuizBank = [
+            { q: "Benar atau Salah: Tawassuth dalam Aswaja berarti bersikap tengah-tengah atau moderat.", opts: ["Benar", "Salah"], ans: "Benar" },
+            { q: "Siapakah Rais Akbar pertama sekaligus pendiri Nahdlatul Ulama?", opts: ["KH. Hasyim Asy'ari", "KH. Ahmad Dahlan", "KH. Ridwan Abdullah"], ans: "KH. Hasyim Asy'ari" },
+            { q: "Tanggal berapakah Nahdlatul Ulama didirikan di Surabaya?", opts: ["16 Rajab 1344 H / 31 Jan 1926", "17 Ramadhan 1344 H", "10 November 1945"], ans: "16 Rajab 1344 H / 31 Jan 1926" },
+            { q: "Benar atau Salah: Imam Syafi'i adalah imam mazhab fikih yang mayoritas diikuti warga NU.", opts: ["Benar", "Salah"], ans: "Benar" },
+            { q: "Siapa ulama pejuang asal Singosari yang memimpin Barisan Sabilillah?", opts: ["KH. Masykur", "Kiai Ageng Gribig", "Sunan Ampel"], ans: "KH. Masykur" },
+            { q: "Kitab 'Qanun Asasi' merupakan pedoman dasar NU karya siapa?", opts: ["KH. Hasyim Asy'ari", "Imam Al-Ghazali", "Imam Malik"], ans: "KH. Hasyim Asy'ari" },
+            { q: "Benar atau Salah: Tasamuh berarti sikap toleran dan menghargai perbedaan.", opts: ["Benar", "Salah"], ans: "Benar" },
+            { q: "Berapa jumlah bintang pada lambang Nahdlatul Ulama?", opts: ["9 Bintang", "7 Bintang", "5 Bintang"], ans: "9 Bintang" }
+        ];
+        let shuffledPcQuestions = shuffleArray(pcQuizBank);
+        let penjagaAnimId = null, shieldObj = { x: 380, y: 332, w: 125, h: 24, speed: 9 }, fallingOrbs = [], penjagaCaughtCount = 0, penjagaSpawnTimer = 0;
+        let pcTouchDir = 0;
+
+        function pcTouchMoveStart(dir) { pcTouchDir = dir; }
+        function pcTouchMoveStop() { pcTouchDir = 0; }
+
+        function initPenjagaCahayaQuestion() {
+            const canvas = document.getElementById('penjaga-canvas');
+            const mData = penjagaMissionsData[currentLevel][0];
+            document.getElementById('pc-mission-prompt').innerText = mData.prompt;
+            penjagaCaughtCount = 0; document.getElementById('pc-caught-count').innerText = `0 / 3`;
+            shieldObj.x = canvas.width / 2; fallingOrbs = []; penjagaSpawnTimer = 0; pcTouchDir = 0;
+            canvas.onmousemove = (e) => { const r = canvas.getBoundingClientRect(); shieldObj.x = (e.clientX - r.left) * (canvas.width / r.width); };
+            canvas.ontouchstart = (e) => { e.preventDefault(); if (e.touches[0]) { const r = canvas.getBoundingClientRect(); shieldObj.x = (e.touches[0].clientX - r.left) * (canvas.width / r.width); } };
+            canvas.ontouchmove = (e) => { e.preventDefault(); if (e.touches[0]) { const r = canvas.getBoundingClientRect(); shieldObj.x = (e.touches[0].clientX - r.left) * (canvas.width / r.width); } };
+            penjagaAnimId = requestAnimationFrame(updatePenjagaLoop);
+        }
+        function showPenjagaQuizModal() {
+            timerPaused = true;
+            const qObj = shuffledPcQuestions[currentQuestionIdx % shuffledPcQuestions.length];
+            document.getElementById('pc-quiz-question').innerText = qObj.q;
+            document.getElementById('pc-quiz-feedback').innerText = '';
+            const optBox = document.getElementById('pc-quiz-options');
+            optBox.innerHTML = '';
+            shuffleArray(qObj.opts).forEach(opt => {
+                const btn = document.createElement('button');
+                btn.className = 'touch-btn w-full py-3.5 px-4 rounded-xl bg-emerald-50 hover:bg-emerald-100 border-2 border-emerald-300 font-bold text-emerald-900 transition text-base';
+                btn.innerText = opt;
+                btn.onclick = () => {
+                    if (opt === qObj.ans) {
+                        playSound('correct');
+                        document.getElementById('pc-quiz-feedback').className = 'text-xs font-bold text-emerald-600';
+                        document.getElementById('pc-quiz-feedback').innerText = 'Benar! Melanjutkan ke tantangan berikutnya...';
+                        updateScore(15, `Penjaga Cahaya Kuis: ${opt} (Benar)`, btn);
+                        setTimeout(() => {
+                            document.getElementById('modal-pc-quiz').classList.add('hidden');
+                            timerPaused = false;
+                            nextQuestion();
+                        }, 800);
+                    } else {
+                        playSound('wrong');
+                        document.getElementById('pc-quiz-feedback').className = 'text-xs font-bold text-rose-600';
+                        document.getElementById('pc-quiz-feedback').innerText = 'Kurang tepat, coba pilih jawaban lain!';
+                        btn.classList.add('bg-rose-100', 'border-rose-400', 'text-rose-700');
+                        btn.disabled = true;
+                    }
+                };
+                optBox.appendChild(btn);
+            });
+            document.getElementById('modal-pc-quiz').classList.remove('hidden');
+        }
+        function updatePenjagaLoop() {
+            if (currentGame !== 'penjaga-cahaya' || isProcessing) return;
+            const canvas = document.getElementById('penjaga-canvas'), ctx = canvas.getContext('2d');
+            const mData = penjagaMissionsData[currentLevel][0];
+            if (keysPressed['ArrowLeft'] || keysPressed['a'] || keysPressed['A'] || pcTouchDir === -1) shieldObj.x -= shieldObj.speed;
+            if (keysPressed['ArrowRight'] || keysPressed['d'] || keysPressed['D'] || pcTouchDir === 1) shieldObj.x += shieldObj.speed;
+            shieldObj.x = Math.max(70, Math.min(canvas.width - 70, shieldObj.x));
+
+            penjagaSpawnTimer++;
+            if (penjagaSpawnTimer >= 58) {
+                penjagaSpawnTimer = 0;
+                const isGood = Math.random() < 0.6;
+                const pool = isGood ? mData.good : mData.bad;
+                fallingOrbs.push({ x: 80 + Math.random() * (canvas.width - 160), y: -25, r: 36, vy: 2.8, label: pool[Math.floor(Math.random() * pool.length)], isGood });
+            }
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            for (let i = fallingOrbs.length - 1; i >= 0; i--) {
+                const o = fallingOrbs[i]; o.y += o.vy;
+                ctx.beginPath(); ctx.arc(o.x, o.y, o.r, 0, Math.PI * 2);
+                ctx.fillStyle = o.isGood ? 'rgba(16,185,129,0.4)' : 'rgba(245,158,11,0.35)'; ctx.fill();
+                ctx.strokeStyle = o.isGood ? '#34d399' : '#fbbf24'; ctx.lineWidth = 2.5; ctx.stroke();
+                ctx.fillStyle = '#fff'; ctx.font = 'bold 11px Plus Jakarta Sans'; ctx.textAlign = 'center'; ctx.fillText(o.label, o.x, o.y + 4);
+                if (Math.abs(o.x - shieldObj.x) < 75 && Math.abs(o.y - shieldObj.y) < 35) {
+                    fallingOrbs.splice(i, 1);
+                    if (o.isGood) {
+                        playSound('correct'); penjagaCaughtCount++;
+                        document.getElementById('pc-caught-count').innerText = `${penjagaCaughtCount} / 3`;
+                        updateScore(5, `Tangkap Orb: ${o.label}`, canvas);
+                        if (penjagaCaughtCount >= 3) {
+                            isProcessing = true;
+                            showPenjagaQuizModal();
+                            return;
+                        }
+                    } else {
+                        playSound('wrong');
+                        updateScore(-5, `Salah Tangkap Orb: ${o.label}`, canvas);
+                    }
+                } else if (o.y > canvas.height + 30) fallingOrbs.splice(i, 1);
+            }
+            ctx.fillStyle = '#facc15'; ctx.beginPath(); ctx.roundRect(shieldObj.x - 62, shieldObj.y - 12, 124, 24, 12); ctx.fill();
+            ctx.fillStyle = '#042418'; ctx.font = 'bold 12px Fredoka One'; ctx.textAlign = 'center'; ctx.fillText('PERISAI SANTRI', shieldObj.x, shieldObj.y + 4);
+            penjagaAnimId = requestAnimationFrame(updatePenjagaLoop);
+        }
+
+        /* ==========================================================================
+           5. GAME 3: LABIRIN ILMU NUSANTARA (SOAL ACAK + SWIPE + D-PAD BESAR)
+           ========================================================================== */
+        const mazeLayout = [
+            [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],[1,0,0,0,1,0,0,0,0,0,1,0,0,0,1],[1,0,1,0,1,0,1,1,1,0,1,0,1,0,1],
+            [1,0,1,0,0,0,0,0,1,0,0,0,1,0,1],[1,0,1,1,1,1,1,0,1,1,1,0,1,0,1],[1,0,0,0,0,0,1,0,0,0,0,0,0,0,1],
+            [1,1,1,0,1,0,1,1,1,0,1,1,1,0,1],[1,0,0,0,1,0,0,0,0,0,1,0,0,0,1],[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1]
+        ];
+        const mazeQuestions = [
+            { hint: "Kitab pedoman dasar organisasi karya KH. Hasyim Asy'ari", answer: "Qanun Asasi", wrong: ["Das Kapital", "Max Havelaar", "Mein Kampf"] },
+            { hint: "Prinsip Aswaja yang bermakna sikap moderat / tengah-tengah", answer: "Tawassuth", wrong: ["Tatharruf", "Ta'ashub", "Takabbur"] },
+            { hint: "Ulama pejuang Singosari pemimpin Barisan Sabilillah", answer: "KH. Masykur", wrong: ["Van Mook", "Daendels", "Mallaby"] },
+            { hint: "Sikap toleran menghargai perbedaan dalam tradisi NU", answer: "Tasamuh", wrong: ["Perpecahan", "Fitnah", "Ekstrem"] },
+            { hint: "Kitab karya KH. Hasyim Asy'ari tentang adab guru dan murid", answer: "Adabul 'Alim", wrong: ["Novel Fiksi", "Kamus Umum", "Majalah"] },
+            { hint: "Prinsip Aswaja yang bermakna keseimbangan dalam beribadah dan bermasyarakat", answer: "Tawazun", wrong: ["Tatharruf", "Fitnah", "Hoaks"] },
+            { hint: "Prinsip Aswaja yang bermakna tegak lurus dan berlaku adil", answer: "I'tidal", wrong: ["Zalim", "Ta'ashub", "Perpecahan"] },
+            { hint: "Persaudaraan sesama warga bangsa Indonesia disebut Ukhuwah...", answer: "Wathaniyah", wrong: ["Musyrikin", "Kafir", "Munafiq"] }
+        ];
+        let shuffledMazeQuestions = shuffleArray(mazeQuestions);
+        let mazePlayer = { r: 1, c: 1 }, mazeGoal = { r: 7, c: 13 }, mazeRelics = [], mazeHasCorrectKey = false;
+        let mazeDir = { dc: 1, dr: 0 }, mazeAutoInterval = null, mazeFeedbackMsg = "";
+        let mazeTouchStartX = 0, mazeTouchStartY = 0;
+
+        function setMazeBanner(type, tagText, bodyText) {
+            const banner = document.getElementById('maze-top-banner');
+            const tag = document.getElementById('maze-banner-tag');
+            const prompt = document.getElementById('maze-question-prompt');
+            tag.innerHTML = tagText;
+            prompt.innerText = bodyText;
+            if (type === 'success') {
+                banner.className = 'p-3.5 rounded-2xl border-2 border-emerald-500 bg-emerald-100 transition-all duration-300 flex flex-wrap items-center justify-between gap-2';
+                tag.className = 'text-[11px] uppercase tracking-wider font-extrabold text-emerald-800 block';
+                prompt.className = 'text-sm sm:text-base font-bold text-emerald-950';
+            } else if (type === 'error') {
+                banner.className = 'p-3.5 rounded-2xl border-2 border-rose-500 bg-rose-100 transition-all duration-300 flex flex-wrap items-center justify-between gap-2';
+                tag.className = 'text-[11px] uppercase tracking-wider font-extrabold text-rose-700 block';
+                prompt.className = 'text-sm sm:text-base font-bold text-rose-900';
+            } else {
+                banner.className = 'p-3.5 rounded-2xl border-2 border-teal-400 bg-teal-50 transition-all duration-300 flex flex-wrap items-center justify-between gap-2';
+                tag.className = 'text-[11px] uppercase tracking-wider font-extrabold text-teal-700 block';
+                prompt.className = 'text-sm sm:text-base font-bold text-teal-950';
+            }
+        }
+
+        function initLabirinIlmuQuestion() {
+            const qData = shuffledMazeQuestions[currentQuestionIdx % shuffledMazeQuestions.length];
+            mazePlayer = { r: 1, c: 1 };
+            mazeDir = { dc: 1, dr: 0 };
+            mazeHasCorrectKey = false;
+            mazeFeedbackMsg = "";
+            setMazeBanner('default', '<i class="fa-solid fa-scroll mr-1"></i> Petunjuk Kitab yang Dicari:', qData.hint);
+
+            const statusBadge = document.getElementById('maze-key-status');
+            statusBadge.className = 'px-3 py-1.5 rounded-xl bg-amber-100 border border-amber-400 text-amber-800';
+            statusBadge.innerHTML = '<i class="fa-solid fa-lock mr-1"></i> Cari Kitab Jawaban!';
+
+            const spots = shuffleArray([{ r: 1, c: 13 }, { r: 7, c: 1 }, { r: 3, c: 7 }, { r: 5, c: 11 }]);
+            const opts = shuffleArray([qData.answer, ...qData.wrong]);
+            mazeRelics = opts.map((label, i) => ({
+                r: spots[i].r, c: spots[i].c, label, isCorrect: label === qData.answer, collected: false
+            }));
+
+            const canvas = document.getElementById('labirin-canvas');
+            canvas.onclick = (e) => {
+                if (isProcessing) return;
+                const rect = canvas.getBoundingClientRect();
+                const clickX = (e.clientX - rect.left) * (canvas.width / rect.width);
+                const clickY = (e.clientY - rect.top) * (canvas.height / rect.height);
+                const targetC = Math.floor(clickX / (canvas.width / 15));
+                const targetR = Math.floor(clickY / (canvas.height / 9));
+                const dc = Math.sign(targetC - mazePlayer.c);
+                const dr = Math.sign(targetR - mazePlayer.r);
+                if (Math.abs(targetC - mazePlayer.c) >= Math.abs(targetR - mazePlayer.r) && dc !== 0) setMazeDir(dc, 0);
+                else if (dr !== 0) setMazeDir(0, dr);
+            };
+            canvas.ontouchstart = (e) => {
+                if (e.touches[0]) {
+                    mazeTouchStartX = e.touches[0].clientX;
+                    mazeTouchStartY = e.touches[0].clientY;
+                }
+            };
+            canvas.ontouchend = (e) => {
+                if (!e.changedTouches[0]) return;
+                const dx = e.changedTouches[0].clientX - mazeTouchStartX;
+                const dy = e.changedTouches[0].clientY - mazeTouchStartY;
+                if (Math.abs(dx) > 25 || Math.abs(dy) > 25) {
+                    if (Math.abs(dx) > Math.abs(dy)) setMazeDir(dx > 0 ? 1 : -1, 0);
+                    else setMazeDir(0, dy > 0 ? 1 : -1);
+                }
+            };
+
+            renderMazeCanvas();
+            startMazeAutoWalk();
+        }
+
+        function setMazeDir(dc, dr) {
+            mazeDir = { dc, dr };
+            moveMazeStep(dc, dr);
+        }
+
+        function startMazeAutoWalk() {
+            if (mazeAutoInterval) clearInterval(mazeAutoInterval);
+            mazeAutoInterval = setInterval(() => {
+                if (currentGame !== 'labirin-ilmu' || isProcessing || timerPaused) return;
+                const nr = mazePlayer.r + mazeDir.dr, nc = mazePlayer.c + mazeDir.dc;
+                if (nr >= 0 && nr < 9 && nc >= 0 && nc < 15 && mazeLayout[nr][nc] === 0) {
+                    moveMazeStep(mazeDir.dc, mazeDir.dr);
+                } else {
+                    const dirs = shuffleArray([{dc:1,dr:0},{dc:-1,dr:0},{dc:0,dr:1},{dc:0,dr:-1}]);
+                    for (const d of dirs) {
+                        const tr = mazePlayer.r + d.dr, tc = mazePlayer.c + d.dc;
+                        if (tr >= 0 && tr < 9 && tc >= 0 && tc < 15 && mazeLayout[tr][tc] === 0) {
+                            mazeDir = d;
+                            moveMazeStep(d.dc, d.dr);
+                            break;
+                        }
+                    }
+                }
+            }, 580);
+        }
+
+        function moveMazeStep(dc, dr) {
+            if (currentGame !== 'labirin-ilmu' || isProcessing) return;
+            const nr = mazePlayer.r + dr, nc = mazePlayer.c + dc;
+            if (nr >= 0 && nr < 9 && nc >= 0 && nc < 15 && mazeLayout[nr][nc] === 0) {
+                mazePlayer.r = nr; mazePlayer.c = nc;
+                const canvas = document.getElementById('labirin-canvas');
+
+                for (const relic of mazeRelics) {
+                    if (!relic.collected && relic.r === nr && relic.c === nc) {
+                        if (relic.isCorrect) {
+                            mazeRelics.forEach(r => { r.collected = true; });
+                            mazeHasCorrectKey = true;
+                            playSound('correct');
+                            mazeFeedbackMsg = `Benar! Kitab "${relic.label}" ditemukan. Jalan menuju Gerbang Masjid sudah bersih!`;
+                            setMazeBanner('success', '<i class="fa-solid fa-circle-check mr-1"></i> JAWABAN BENAR!', mazeFeedbackMsg);
+                            const statusBadge = document.getElementById('maze-key-status');
+                            statusBadge.className = 'px-3 py-1.5 rounded-xl bg-emerald-500 text-white border border-emerald-600';
+                            statusBadge.innerHTML = '<i class="fa-solid fa-lock-open mr-1"></i> Gerbang Terbuka!';
+                            updateScore(10, `Labirin: Menemukan ${relic.label}`, canvas);
+                        } else {
+                            playSound('wrong');
+                            mazeFeedbackMsg = `Salah! "${relic.label}" bukan jawabannya (-5 Poin). Kembali ke titik awal!`;
+                            setMazeBanner('error', '<i class="fa-solid fa-circle-xmark mr-1"></i> JAWABAN SALAH (-5 POIN)', mazeFeedbackMsg);
+                            updateScore(-5, `Labirin: Salah pilih ${relic.label}`, canvas);
+                            mazePlayer = { r: 1, c: 1 };
+                            mazeDir = { dc: 1, dr: 0 };
+                        }
+                        break;
+                    }
+                }
+
+                if (nr === mazeGoal.r && nc === mazeGoal.c) {
+                    if (mazeHasCorrectKey) {
+                        isProcessing = true;
+                        playSound('light');
+                        updateScore(10, `Labirin: Misi ${currentQuestionIdx + 1} Tuntas`, canvas);
+                        setTimeout(nextQuestion, 900);
+                    } else {
+                        playSound('wrong');
+                        setMazeBanner('error', '<i class="fa-solid fa-lock mr-1"></i> GERBANG TERKUNCI', 'Ambil Kitab Jawaban yang benar terlebih dahulu!');
+                    }
+                }
+                renderMazeCanvas();
+            }
+        }
+
+        function renderMazeCanvas() {
+            const canvas = document.getElementById('labirin-canvas'), ctx = canvas.getContext('2d');
+            const rows = 9, cols = 15, cw = canvas.width / cols, ch = canvas.height / rows;
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
+                if (mazeLayout[r][c] === 1) {
+                    ctx.fillStyle = '#065f46';
+                    ctx.fillRect(c * cw, r * ch, cw, ch);
+                    ctx.strokeStyle = '#10b981';
+                    ctx.lineWidth = 1;
+                    ctx.strokeRect(c * cw + 1, r * ch + 1, cw - 2, ch - 2);
+                } else {
+                    ctx.fillStyle = '#022c22';
+                    ctx.fillRect(c * cw, r * ch, cw, ch);
+                }
+            }
+
+            const gx = mazeGoal.c * cw + cw / 2, gy = mazeGoal.r * ch + ch / 2;
+            ctx.beginPath(); ctx.arc(gx, gy, Math.min(cw, ch) * 0.42, 0, Math.PI * 2);
+            ctx.fillStyle = mazeHasCorrectKey ? 'rgba(250, 204, 21, 0.45)' : 'rgba(148, 163, 184, 0.25)'; ctx.fill();
+            ctx.font = '24px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('🕌', gx, gy);
+
+            mazeRelics.forEach(relic => {
+                if (relic.collected) return;
+                const rx = relic.c * cw + cw / 2, ry = relic.r * ch + ch / 2;
+                ctx.font = '20px sans-serif'; ctx.fillText('📘', rx, ry - 4);
+                ctx.font = 'bold 10px Plus Jakarta Sans, sans-serif';
+                const textW = ctx.measureText(relic.label).width + 10;
+                ctx.fillStyle = 'rgba(4, 36, 24, 0.92)';
+                ctx.fillRect(rx - textW / 2, ry + 8, textW, 14);
+                ctx.fillStyle = '#fde047';
+                ctx.fillText(relic.label, rx, ry + 15);
+            });
+
+            const px = mazePlayer.c * cw + cw / 2, py = mazePlayer.r * ch + ch / 2;
+            ctx.beginPath(); ctx.arc(px, py, Math.min(cw, ch) * 0.36, 0, Math.PI * 2);
+            ctx.fillStyle = '#10b981'; ctx.fill();
+            ctx.font = '20px sans-serif'; ctx.fillText('👳', px, py);
+        }
+
+        /* ==========================================================================
+           6. GAME 4: SAFARI ILMU SINGOSARI (MERGE CLICKER + RINGKASAN BERGILIR & MERGE)
+           ========================================================================== */
+        const kitabList = [
+            {
+                id: 1, name: "Risalah Ahlussunnah wal Jama'ah", cost: 10, power: 2, owned: 1, level: 1,
+                summary: "Menegaskan pedoman beragama ala Ahlussunnah wal Jama'ah, menjaga tradisi salafus shalih, serta mewaspadai paham yang menyimpang dari jalan para ulama."
+            },
+            {
+                id: 2, name: "Adabul 'Alim wal Muta'allim", cost: 25, power: 5, owned: 0, level: 1,
+                summary: "Menguraikan akhlak mulia seorang guru dan murid dalam menuntut ilmu, mengutamakan adab, keikhlasan niat, serta keberkahan ilmu di atas segalanya."
+            },
+            {
+                id: 3, name: "Qanun Asasi Nahdlatul Ulama", cost: 50, power: 10, owned: 0, level: 1,
+                summary: "Menjadi landasan dasar berdirinya NU yang menyeru persatuan ulama dan umat dalam bingkai Islam rahmatan lil 'alamin di Nusantara."
+            },
+            {
+                id: 4, name: "At-Tibyan fi Nahyi 'an Muqatha'atil Arham", cost: 90, power: 18, owned: 0, level: 1,
+                summary: "Mengingatkan umat Islam agar selalu menjalin silaturahmi, menghindari perpecahan, dan tidak memutus hubungan persaudaraan walau berbeda pandangan."
+            },
+            {
+                id: 5, name: "Nurul Mubin fi Mahabbati Sayyidil Mursalin", cost: 150, power: 30, owned: 0, level: 1,
+                summary: "Mengajak kaum muslimin menumbuhkan kecintaan tulus kepada Nabi Muhammad SAW dengan meneladani akhlak, sunnah, dan perjuangan beliau."
+            },
+            {
+                id: 6, name: "Mawa'idz KH. Hasyim Asy'ari", cost: 240, power: 50, owned: 0, level: 1,
+                summary: "Kumpulan nasihat kebangsaan dan keagamaan Hadratussyaikh agar umat bersatu, berakhlak luhur, dan menjaga kedamaian bangsa Indonesia."
+            }
+        ];
+        let clickerPoints = 0, clickCountForGlobal = 0;
+        let kitabSummaryInterval = null, kitabSummaryTimeout = null;
+        let activeKitabId = 1;
+        let kitabRotationIdx = 0;
+
+        function getClickPower() { return kitabList.reduce((s, k) => s + (k.owned * k.power * k.level), 0); }
+        function initSafariClicker() {
+            clickerPoints = 0; clickCountForGlobal = 0; activeKitabId = 1; kitabRotationIdx = 0;
+            document.getElementById('current-kitab-title').innerText = kitabList[0].name;
+            renderKitabMergeList();
+            document.getElementById('clicker-points').innerText = clickerPoints;
+            document.getElementById('clicker-power').innerText = getClickPower();
+        }
+
+        // Menampilkan pop-up ringkasan isi kitab (bisa spesifik hasil merge, atau bergantian dari semua kitab)
+        function showKitabSummaryPopup(specificKitab = null, badgeText = "Ringkasan Isi Kitab (10 Klik)") {
+            let selected;
+            if (specificKitab) {
+                selected = specificKitab;
+            } else {
+                selected = kitabList[kitabRotationIdx % kitabList.length];
+                kitabRotationIdx = (kitabRotationIdx + 1) % kitabList.length;
+            }
+
+            document.getElementById('kitab-summary-badge').innerText = badgeText;
+            document.getElementById('kitab-summary-title').innerText = selected.name;
+            document.getElementById('kitab-summary-verse').innerText = `"${selected.summary}"`;
+            let count = 10;
+            document.getElementById('kitab-summary-countdown').innerText = count;
+            document.getElementById('modal-kitab-summary').classList.remove('hidden');
+            timerPaused = true;
+
+            if (kitabSummaryInterval) clearInterval(kitabSummaryInterval);
+            if (kitabSummaryTimeout) clearTimeout(kitabSummaryTimeout);
+
+            kitabSummaryInterval = setInterval(() => {
+                count--;
+                if (count >= 0) document.getElementById('kitab-summary-countdown').innerText = count;
+            }, 1000);
+
+            kitabSummaryTimeout = setTimeout(() => {
+                closeKitabSummaryModal();
+            }, 10000);
+        }
+
+        function closeKitabSummaryModal() {
+            if (kitabSummaryInterval) { clearInterval(kitabSummaryInterval); kitabSummaryInterval = null; }
+            if (kitabSummaryTimeout) { clearTimeout(kitabSummaryTimeout); kitabSummaryTimeout = null; }
+            document.getElementById('modal-kitab-summary').classList.add('hidden');
+            timerPaused = false;
+        }
+
+        function finishSafariLevel() {
+            stopGameTimer(); playSound('light');
+            markLevelCompleted('safari-ilmu', currentLevel);
+            if (typeof confetti === 'function') confetti({ particleCount: 100, spread: 70 });
+            const msg = isAllLevelsCompleted('safari-ilmu')
+                ? `Alhamdulillah! Semua level Safari Ilmu Singosari selesai! Silakan pindah ke game lain yang belum dikerjakan.`
+                : `Alhamdulillah! Level ${currentLevel.toUpperCase()} Safari Ilmu Singosari selesai! Level berikutnya kini terbuka.`;
+            showCompletionModal(msg);
+        }
+
+        function clickKitab() {
+            playSound('click');
+            const gain = getClickPower(); clickerPoints += gain; clickCountForGlobal++;
+            document.getElementById('clicker-points').innerText = clickerPoints;
+            const svg = document.getElementById('kitab-svg');
+            svg.classList.remove('book-animate'); void svg.offsetWidth; svg.classList.add('book-animate');
+            const container = document.getElementById('main-kitab-btn').parentElement;
+            const fp = document.createElement('div');
+            fp.className = 'floating-point text-xl'; fp.innerText = `+${gain}`;
+            fp.style.left = '50%'; fp.style.top = '40%'; container.appendChild(fp);
+            setTimeout(() => fp.remove(), 750);
+            if (clickCountForGlobal >= 10) {
+                clickCountForGlobal = 0;
+                updateScore(10, 'Safari Ilmu: Membaca Kitab NU', document.getElementById('main-kitab-btn'));
+                showKitabSummaryPopup(null, "Ringkasan Isi Kitab (10 Klik)");
+            }
+            renderKitabMergeList();
+        }
+
+        function buyKitab(id) {
+            const k = kitabList.find(item => item.id === id);
+            if (!k || clickerPoints < k.cost) return;
+            clickerPoints -= k.cost; k.owned++; k.cost = Math.floor(k.cost * 1.45);
+            activeKitabId = k.id;
+            playSound('correct');
+            document.getElementById('current-kitab-title').innerText = k.name;
+            document.getElementById('clicker-points').innerText = clickerPoints;
+            document.getElementById('clicker-power').innerText = getClickPower();
+            updateScore(5, `Buka Kitab: ${k.name}`, document.getElementById('kitab-merge-list'));
+            renderKitabMergeList();
+        }
+
+        function mergeKitab(id) {
+            const k = kitabList.find(item => item.id === id);
+            if (!k || k.owned < 2) return;
+            k.owned -= 2; k.level++;
+            activeKitabId = k.id;
+            document.getElementById('current-kitab-title').innerText = k.name;
+            playSound('light');
+            if (typeof confetti === 'function') confetti({ particleCount: 50, spread: 60 });
+            document.getElementById('clicker-power').innerText = getClickPower();
+            updateScore(15, `Merge Kitab Lv.${k.level}: ${k.name}`, document.getElementById('kitab-merge-list'));
+            renderKitabMergeList();
+            // Prioritaskan menampilkan pop-up isi kitab yang baru saja berhasil di-merge
+            showKitabSummaryPopup(k, `Berhasil Merge ke Lv.${k.level}!`);
+        }
+
+        function renderKitabMergeList() {
+            const listEl = document.getElementById('kitab-merge-list'); listEl.innerHTML = '';
+            kitabList.forEach(k => {
+                const canBuy = clickerPoints >= k.cost, canMerge = k.owned >= 2;
+                listEl.innerHTML += `
+                    <div class="p-3 rounded-2xl bg-emerald-50 border ${canMerge ? 'border-amber-400' : 'border-emerald-200'} flex flex-col justify-between space-y-2 shadow-sm">
+                        <div>
+                            <div class="flex items-center justify-between">
+                                <span class="text-[11px] font-bold px-2 py-0.5 rounded bg-white text-amber-600 border border-amber-200">Lv.${k.level}</span>
+                                <span class="text-[11px] font-bold text-emerald-800">Dimiliki: ${k.owned}</span>
+                            </div>
+                            <h5 class="font-bold text-xs sm:text-sm text-emerald-950 mt-1 leading-tight">${k.name}</h5>
+                            <p class="text-[10px] text-lime-700 font-semibold">+${k.power * k.level} poin / klik</p>
+                        </div>
+                        <div class="flex gap-1.5">
+                            <button onclick="buyKitab(${k.id})" ${canBuy ? '' : 'disabled'} class="touch-btn flex-1 py-2 rounded-lg text-[11px] font-game transition ${canBuy ? 'bg-emerald-600 hover:bg-emerald-500 text-white' : 'bg-emerald-100 text-emerald-400 cursor-not-allowed'}">
+                                Beli (${k.cost})
+                            </button>
+                            ${canMerge ? `<button onclick="mergeKitab(${k.id})" class="touch-btn px-3 py-2 rounded-lg bg-amber-500 hover:bg-amber-400 text-white text-[11px] font-game">MERGE</button>` : ''}
+                        </div>
+                    </div>`;
+            });
+        }
+
+        /* ==========================================================================
+           7. KEYBOARD LISTENER
+           ========================================================================== */
+        const keysPressed = {};
+        window.addEventListener('keydown', (e) => {
+            keysPressed[e.key] = true;
+            if (currentGame === 'santri-adventure' && !isProcessing) {
+                if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') saMoveLane(-1);
+                if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') saMoveLane(1);
+            }
+            if (currentGame === 'labirin-ilmu' && !isProcessing) {
+                if (e.key === 'ArrowUp' || e.key === 'w' || e.key === 'W') { e.preventDefault(); setMazeDir(0, -1); }
+                else if (e.key === 'ArrowDown' || e.key === 's' || e.key === 'S') { e.preventDefault(); setMazeDir(0, 1); }
+                else if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') { e.preventDefault(); setMazeDir(-1, 0); }
+                else if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') { e.preventDefault(); setMazeDir(1, 0); }
+            }
+        });
+        window.addEventListener('keyup', (e) => { keysPressed[e.key] = false; });
+
+        // Inisialisasi
+        updateDbStatusIndicator();
+        fetchSpreadsheetTopScore();
+        showMainMenu();
+    </script>
+</body>
+</html>
