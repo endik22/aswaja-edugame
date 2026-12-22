@@ -246,11 +246,11 @@
                 </div>
                 <h2 class="font-game text-3xl sm:text-4xl text-emerald-800">Pilih Arena Aswaja Edugame!</h2>
                 <p class="text-slate-600 text-xs sm:text-sm max-w-2xl mx-auto">
-                    Raih kelipatan <b>150 poin</b> atau jadilah <b>Peringkat 1 Spreadsheet</b> untuk memutar <b>Spinner Hadiah</b> (Kotak Tawasuth, Tawazun, I'tidal, atau Zonk)!
+                    Raih kelipatan <b>150 poin</b> atau jadilah <b>Peraih Skor Tertinggi</b> untuk memutar <b>Spinner Hadiah</b> (Kotak Tawasuth, Tawazun, I'tidal, atau Zonk)!
                 </p>
                 <div class="flex flex-wrap justify-center gap-3 pt-2">
                     <button onclick="showHighScores()" class="touch-btn px-5 py-3 bg-emerald-600 hover:bg-emerald-500 rounded-xl text-sm font-bold text-white shadow-md transition flex items-center">
-                        <i class="fa-solid fa-trophy text-amber-300 mr-2"></i> Peringkat Spreadsheet
+                        <i class="fa-solid fa-trophy text-amber-300 mr-2"></i> Peraih Skor Tertinggi
                     </button>
                     <button onclick="resetScores()" class="touch-btn px-5 py-3 bg-amber-500 hover:bg-amber-400 rounded-xl text-sm font-bold text-white shadow-md transition flex items-center">
                         <i class="fa-solid fa-rotate-left mr-2"></i> Reset Skor Lokal
@@ -689,7 +689,7 @@
                     <i class="fa-solid fa-ranking-star"></i>
                 </div>
                 <div>
-                    <h3 class="font-game text-2xl text-emerald-800">Papan Peringkat Peserta</h3>
+                    <h3 class="font-game text-2xl text-emerald-800">Papan Klasemen Peserta</h3>
                     <p id="leaderboard-source-label" class="text-xs text-emerald-700 mt-1 font-semibold">Sumber: Live Google Spreadsheet Database</p>
                 </div>
                 <div class="grid grid-cols-12 text-[11px] font-extrabold uppercase tracking-wider text-emerald-800 px-3 pb-1 border-b border-emerald-200 text-left">
@@ -1190,7 +1190,7 @@
                 rank1PrizeClaimed = true;
                 spreadsheetTopScore = totalScore;
                 setTimeout(() => {
-                    showMilestonePopup(totalScore, "SELAMAT! PERINGKAT 1 SPREADSHEET!", true);
+                    showMilestonePopup(totalScore, "SELAMAT! ANDA MERAIH SKOR TERTINGGI!", true);
                 }, 500);
                 return;
             }
@@ -1218,7 +1218,7 @@
             playSound('light');
             document.getElementById('milestone-title').innerText = titleText;
             document.getElementById('milestone-desc').innerHTML = isRank1
-                ? `Luar biasa! Kamu berhasil menempati <b>Peringkat 1 Spreadsheet</b> dengan <b class="text-amber-600">${scoreVal}</b> poin! Kamu bisa <b>lanjutkan permainan</b> atau langsung <b>ambil hadiah &amp; reset skor</b>.`
+                ? `Luar biasa! Kamu berhasil meraih <b>Skor Tertinggi</b> dengan <b class="text-amber-600">${scoreVal}</b> poin! Kamu bisa <b>lanjutkan permainan</b> atau langsung <b>ambil hadiah &amp; reset skor</b>.`
                 : `Selamat! Kamu telah meraih kelipatan <b class="text-amber-600">${scoreVal}</b> poin! Apa pilihanmu?`;
             document.getElementById('milestone-choice-view').classList.remove('hidden');
             document.getElementById('milestone-spinner-view').classList.add('hidden');
